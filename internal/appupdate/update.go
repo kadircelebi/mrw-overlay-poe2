@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -62,9 +63,34 @@ type cacheFile struct {
 	NotifiedVersion string        `json:"notified_version,omitempty"`
 }
 
+// defaultDownloadHosts is the small set of hosts GitHub may serve release
+// assets from. The digest alone cannot protect against a spoofed endpoint: if
+// TLS to GitHub were compromised, both a bogus asset and its matching digest
+// could arrive together, so the download URL itself must stay within these
+// hosts. Options.DownloadHosts replaces this list for local test servers.
+var defaultDownloadHosts = []string{
+	"github.com",
+	"objects.githubusercontent.com",
+	"raw.githubusercontent.com",
+}
+
+func allowedDownloadURL(raw string, hosts []string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("invalid update download URL: %w", err)
+	}
+	for _, h := range hosts {
+		if u.Hostname() == h && u.Scheme == "https" {
+			return nil
+		}
+	}
+	return fmt.Errorf("update download host %q is not allowed", u.Hostname())
+}
+
 // Options configures a Manager. APIURL, Client and ExecutablePath are mainly
 // injectable so the network and file handling can be tested without GitHub or
-// the running executable.
+// the running executable. DownloadHosts overrides the host allowlist; it is
+// set by tests that serve assets from a local server.
 type Options struct {
 	CurrentVersion string
 	DataDir        string
@@ -73,6 +99,9 @@ type Options struct {
 	ExecutablePath string
 	Disabled       bool
 	OnChange       func(State)
+	// DownloadHosts limits which hosts the asset may be fetched from.
+	// Empty means the default GitHub host allowlist.
+	DownloadHosts []string
 }
 
 // Manager checks GitHub Releases, downloads the matching Windows executable
@@ -91,6 +120,7 @@ type Manager struct {
 	release    githubRelease
 	asset      githubAsset
 	cache      cacheFile
+	hosts      []string // allowed asset download hosts; set in New
 }
 
 func New(opts Options) *Manager {
@@ -106,6 +136,10 @@ func New(opts Options) *Manager {
 	if exe == "" {
 		exe, _ = os.Executable()
 	}
+	hosts := opts.DownloadHosts
+	if len(hosts) == 0 {
+		hosts = defaultDownloadHosts
+	}
 	m := &Manager{
 		current:    normaliseVersion(opts.CurrentVersion),
 		dataDir:    opts.DataDir,
@@ -114,6 +148,7 @@ func New(opts Options) *Manager {
 		executable: exe,
 		disabled:   opts.Disabled,
 		onChange:   opts.OnChange,
+		hosts:      hosts,
 	}
 	m.state = State{Status: "idle", CurrentVersion: m.current}
 	if opts.Disabled {
@@ -280,6 +315,9 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 		}
 	}()
 
+	if err := allowedDownloadURL(asset.BrowserDownloadURL, m.hosts); err != nil {
+		return m.fail(err)
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.BrowserDownloadURL, nil)
 	if err == nil {
 		req.Header.Set("Accept", "application/octet-stream")

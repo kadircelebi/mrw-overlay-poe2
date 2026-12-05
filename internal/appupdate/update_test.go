@@ -68,6 +68,8 @@ func TestCheckAndVerifiedDownload(t *testing.T) {
 		APIURL:         server.URL + "/latest",
 		Client:         server.Client(),
 		ExecutablePath: exe,
+		// The asset URL is the local test server, not a GitHub host.
+		DownloadHosts: []string{"127.0.0.1"},
 	})
 	st, err := m.Check(context.Background())
 	if err != nil {
@@ -120,7 +122,7 @@ func TestDownloadRejectsDigestMismatch(t *testing.T) {
 	defer server.Close()
 
 	dir := t.TempDir()
-	m := New(Options{CurrentVersion: "1.7.0", DataDir: dir, APIURL: server.URL + "/latest", Client: server.Client()})
+	m := New(Options{CurrentVersion: "1.7.0", DataDir: dir, APIURL: server.URL + "/latest", Client: server.Client(), DownloadHosts: []string{"127.0.0.1"}})
 	if _, err := m.Check(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -182,5 +184,29 @@ func TestFailedRefreshKeepsReadyUpdate(t *testing.T) {
 	st, err := m.fail(os.ErrDeadlineExceeded)
 	if err == nil || st.Status != "ready" || st.LatestVersion != "1.8.0" || st.Error == "" {
 		t.Fatalf("ready fallback was lost: %+v, %v", st, err)
+	}
+}
+
+func TestAllowedDownloadURL(t *testing.T) {
+	hosts := []string{"github.com", "objects.githubusercontent.com"}
+	good := []string{
+		"https://github.com/kadircelebi/mrw-overlay-poe2/releases/download/v1.8.0/poe2filtre-windows-amd64.exe",
+		"https://objects.githubusercontent.com/github-production-release-asset/123/file",
+	}
+	bad := []string{
+		"https://evil.example.com/asset.exe",
+		"http://github.com/kadircelebi/mrw-overlay-poe2/releases/download/v1.8.0/poe2filtre-windows-amd64.exe",
+		"https://github.com.evil.example/asset.exe",
+		":://github.com/asset.exe",
+	}
+	for _, raw := range good {
+		if err := allowedDownloadURL(raw, hosts); err != nil {
+			t.Errorf("allowed URL rejected: %q: %v", raw, err)
+		}
+	}
+	for _, raw := range bad {
+		if err := allowedDownloadURL(raw, hosts); err == nil {
+			t.Errorf("disallowed URL accepted: %q", raw)
+		}
 	}
 }
