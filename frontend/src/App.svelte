@@ -10,6 +10,7 @@
   import PublicProfiles from './lib/PublicProfiles.svelte'
   import AccountBadge from './lib/AccountBadge.svelte'
   import LeagueMenu from './lib/LeagueMenu.svelte'
+  import UpdatesPanel from './lib/UpdatesPanel.svelte'
   import Segmented from './lib/Segmented.svelte'
   import ListEditor from './lib/ListEditor.svelte'
   import ExoticGroup from './lib/ExoticGroup.svelte'
@@ -242,6 +243,8 @@
       offProfiles()
       offSection()
       clearInterval(tick)
+      clearTimeout(saveIdleTimer)
+      clearTimeout(overlayIdleTimer)
       window.removeEventListener('focus', refresh)
     }
   })
@@ -286,21 +289,26 @@
   }
 
   // Show "saved" briefly, then fall back to idle unless a newer save has
-  // already re-entered saving in the meantime. Both save indicators use this.
-  function autoIdle(get: () => SaveState, set: (v: SaveState) => void) {
+  // already re-entered saving in the meantime. Both save indicators use this;
+  // callers keep the returned timer and cancel it when a new save starts, so
+  // an old fallback can never extinguish a newer "saved" early.
+  function autoIdle(get: () => SaveState, set: (v: SaveState) => void): ReturnType<typeof setTimeout> {
     set('saved')
-    setTimeout(() => get() === 'saved' && set('idle'), 1500)
+    return setTimeout(() => get() === 'saved' && set('idle'), 1500)
   }
+  let saveIdleTimer: ReturnType<typeof setTimeout> | undefined
+  let overlayIdleTimer: ReturnType<typeof setTimeout> | undefined
 
   function queueOverlaySave() {
     if (!overlaySettings) return
     overlaySaveState = 'saving'
     overlayError = ''
+    clearTimeout(overlayIdleTimer)
     clearTimeout(overlaySaveTimer)
     overlaySaveTimer = setTimeout(async () => {
       try {
         overlaySettings = await AppService.SaveOverlaySettings($state.snapshot(overlaySettings!) as OverlaySettings)
-        autoIdle(() => overlaySaveState, (v) => { overlaySaveState = v })
+        overlayIdleTimer = autoIdle(() => overlaySaveState, (v) => { overlaySaveState = v })
       } catch (e) {
         overlaySaveState = 'error'
         overlayError = String(e)
@@ -322,6 +330,7 @@
     if (affectsFilter) dirty = true
     saveState = 'saving'
     saveSeq++ // invalidates any reply still in flight
+    clearTimeout(saveIdleTimer)
     clearTimeout(saveTimer)
     saveTimer = setTimeout(async () => {
       const seq = ++saveSeq
@@ -343,7 +352,7 @@
           languages = (await AppService.Languages()) ?? languages
           await refresh()
         }
-        autoIdle(() => saveState, (v) => { saveState = v })
+        saveIdleTimer = autoIdle(() => saveState, (v) => { saveState = v })
       } catch (e) {
         saveState = 'error'
       }
@@ -1995,45 +2004,14 @@
                     <Toggle bind:checked={cfg.reload_in_game} label={t('auto.reload')} hint={t('auto.reloadHint')} onchange={() => queueSave(false)} />
                   </section>
 
-                  {#if appUpdate?.status !== 'disabled'}
-                    <section class="card">
-                      <h2>{t('appUpdate.title')}</h2>
-                      <p class="desc">{t('appUpdate.desc')}</p>
-                      {#if appUpdate?.status === 'checking'}
-                        <p class="desc hint">{t('appUpdate.checking')}</p>
-                      {:else if appUpdate?.status === 'downloading'}
-                        <p class="desc hint">{t('appUpdate.downloading', appUpdate.progress ?? 0)}</p>
-                      {:else if appUpdate?.status === 'available'}
-                        <p class="notice">{t('appUpdate.available', appUpdate.latestVersion ?? '')}</p>
-                        {#if !appUpdate.canInstall}<p class="desc warn">{t('appUpdate.noPermission')}</p>{/if}
-                      {:else if appUpdate?.status === 'ready'}
-                        <p class="notice">{t('appUpdate.ready', appUpdate.latestVersion ?? '')}</p>
-                        <p class="desc hint">{t('appUpdate.installNote')}</p>
-                      {:else if appUpdate?.status === 'up_to_date'}
-                        <p class="desc hint">{t('appUpdate.upToDate', appUpdate.currentVersion)}</p>
-                      {:else if appUpdate?.status === 'error'}
-                        <p class="error">{t('appUpdate.error')} {appUpdate.error}</p>
-                      {/if}
-                      {#if appUpdate?.error && appUpdate.status !== 'error'}
-                        <p class="error">{t('appUpdate.error')} {appUpdate.error}</p>
-                      {/if}
-                      {#if appUpdateActionError}<p class="error">{appUpdateActionError}</p>{/if}
-                      <div class="presets top-gap">
-                        {#if appUpdate?.status === 'available' && appUpdate.canInstall}
-                          <button type="button" onclick={downloadAppUpdate}>{t('appUpdate.download')}</button>
-                        {/if}
-                        {#if appUpdate?.status === 'ready'}
-                          <button type="button" class="primary" onclick={installAppUpdate}>{t('appUpdate.install')}</button>
-                        {/if}
-                        {#if appUpdate?.releaseUrl}
-                          <button type="button" onclick={openAppUpdatePage}>{t('appUpdate.release')}</button>
-                        {/if}
-                        {#if appUpdate?.status !== 'checking' && appUpdate?.status !== 'downloading' && appUpdate?.status !== 'installing'}
-                          <button type="button" onclick={checkForAppUpdate}>{t('appUpdate.check')}</button>
-                        {/if}
-                      </div>
-                    </section>
-                  {/if}
+                  <UpdatesPanel
+                    update={appUpdate}
+                    actionError={appUpdateActionError}
+                    onCheck={() => checkForAppUpdate()}
+                    onDownload={() => downloadAppUpdate()}
+                    onInstall={() => installAppUpdate()}
+                    onOpenPage={() => openAppUpdatePage()}
+                  />
                 </div>
               {:else if section === 'trade'}
                 <div class="narrow">

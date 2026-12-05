@@ -226,6 +226,8 @@ Pull requests from other contributors are reviewed before they are merged. Priva
 
 The code is here so you can see exactly what the app does. To build it yourself, download the repository (**Code → Download ZIP**) and double-click **`build.bat`**. It checks for [Go](https://go.dev/dl/) 1.25+ and [Node.js](https://nodejs.org/) 20+, installs the Wails CLI if needed and produces `bin\poe2filter.exe`. Windows Smart App Control blocks unsigned exes you build yourself; use the release exe if you'd rather keep it on.
 
+Note that `build/` is a tracked source directory (Wails app config, icons, task definitions) — only `bin/`, where build output goes, is ignored.
+
 ```
 wails3 build      # bin/poe2filter.exe
 go test ./...     # Go tests
