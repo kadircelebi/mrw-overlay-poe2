@@ -95,9 +95,12 @@
   // Settings changed since the filter was last written.
   // dirty covers an edit still on its way to Go; after that the engine's
   // configPending says whether the written filter is out of date.
+  // The shared vocabulary for the save indicator next to every save button.
+  type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+
   let dirty = $state(false)
   const pending = $derived((dirty || Boolean(st?.configPending)) && !st?.running)
-  let saveState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  let saveState = $state<SaveState>('idle')
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let saveSeq = 0
   let actionError = $state('')
@@ -129,7 +132,7 @@
   let overlaySettings = $state<OverlaySettings | null>(null)
   // Community buttons that have an address (Go owns the URLs).
   let community = $state<string[]>([])
-  let overlaySaveState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  let overlaySaveState = $state<SaveState>('idle')
   let overlayError = $state('')
   let startup = $state<{enabled: boolean; canChange: boolean; state: string} | null>(null)
   let startupBusy = $state(false)
@@ -282,6 +285,13 @@
     return (s.chat_commands ?? []).filter((c) => c.hotkey && c.text).slice(0, 2).map((c) => `${c.hotkey} ${c.text}`).join(', ') || 'F5 /hideout'
   }
 
+  // Show "saved" briefly, then fall back to idle unless a newer save has
+  // already re-entered saving in the meantime. Both save indicators use this.
+  function autoIdle(get: () => SaveState, set: (v: SaveState) => void) {
+    set('saved')
+    setTimeout(() => get() === 'saved' && set('idle'), 1500)
+  }
+
   function queueOverlaySave() {
     if (!overlaySettings) return
     overlaySaveState = 'saving'
@@ -290,8 +300,7 @@
     overlaySaveTimer = setTimeout(async () => {
       try {
         overlaySettings = await AppService.SaveOverlaySettings($state.snapshot(overlaySettings!) as OverlaySettings)
-        overlaySaveState = 'saved'
-        setTimeout(() => overlaySaveState === 'saved' && (overlaySaveState = 'idle'), 1500)
+        autoIdle(() => overlaySaveState, (v) => { overlaySaveState = v })
       } catch (e) {
         overlaySaveState = 'error'
         overlayError = String(e)
@@ -334,8 +343,7 @@
           languages = (await AppService.Languages()) ?? languages
           await refresh()
         }
-        saveState = 'saved'
-        setTimeout(() => saveState === 'saved' && (saveState = 'idle'), 1500)
+        autoIdle(() => saveState, (v) => { saveState = v })
       } catch (e) {
         saveState = 'error'
       }
@@ -567,40 +575,34 @@
     }
   }
 
-  async function checkForAppUpdate() {
+  // Every button on the Updates page shares one error line; a single helper
+  // keeps "clear before retry, show on failure" from drifting between them.
+  async function updateAction<T>(fn: () => Promise<T>): Promise<T | undefined> {
     appUpdateActionError = ''
     try {
-      appUpdate = await AppService.CheckForAppUpdate()
+      return await fn()
     } catch (e) {
       appUpdateActionError = String(e)
+      return undefined
     }
+  }
+
+  async function checkForAppUpdate() {
+    const s = await updateAction(AppService.CheckForAppUpdate)
+    if (s !== undefined) appUpdate = s
   }
 
   async function downloadAppUpdate() {
-    appUpdateActionError = ''
-    try {
-      appUpdate = await AppService.DownloadAppUpdate()
-    } catch (e) {
-      appUpdateActionError = String(e)
-    }
+    const s = await updateAction(AppService.DownloadAppUpdate)
+    if (s !== undefined) appUpdate = s
   }
 
   async function installAppUpdate() {
-    appUpdateActionError = ''
-    try {
-      await AppService.InstallAppUpdate()
-    } catch (e) {
-      appUpdateActionError = String(e)
-    }
+    await updateAction(AppService.InstallAppUpdate)
   }
 
   async function openAppUpdatePage() {
-    appUpdateActionError = ''
-    try {
-      await AppService.OpenAppUpdatePage()
-    } catch (e) {
-      appUpdateActionError = String(e)
-    }
+    await updateAction(AppService.OpenAppUpdatePage)
   }
 
   const last = $derived(st?.last ?? null)
