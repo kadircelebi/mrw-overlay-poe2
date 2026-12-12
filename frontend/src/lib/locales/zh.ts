@@ -654,7 +654,7 @@ export const zh: Record<string, string> = {
   'ov.cc.qtyTitle': '計價數量：可輸入任意數量',
   'ov.cc.qtyReset': '恢復為堆疊數量',
   'ov.cc.unit': '單價',
-  'ov.cc.perDiv': '個 / div',
+  'ov.cc.perDiv': '個 = 1 div',
   'ov.cc.divEach': 'div / 個',
   'ov.cc.source': '價格清單 · {0} · {1}',
   'ov.cc.sourceTitle': '過濾器使用的價格清單',

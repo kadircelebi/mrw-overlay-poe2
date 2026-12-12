@@ -691,7 +691,7 @@ export const en: Record<string, string> = {
   'ov.cc.qtyTitle': 'Amount to price: type any count',
   'ov.cc.qtyReset': 'Back to the stack size',
   'ov.cc.unit': 'Unit',
-  'ov.cc.perDiv': 'per div',
+  'ov.cc.perDiv': 'for 1 div',
   'ov.cc.divEach': 'div each',
   'ov.cc.source': 'Price list · {0} · {1}',
   'ov.cc.sourceTitle': 'The price list the filter uses',

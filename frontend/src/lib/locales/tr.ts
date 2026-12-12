@@ -667,7 +667,7 @@ export const tr: Record<string, string> = {
   'ov.cc.qtyTitle': 'Fiyatlanacak adet: istediğin sayıyı yaz',
   'ov.cc.qtyReset': 'Yığın adedine dön',
   'ov.cc.unit': 'Birim',
-  'ov.cc.perDiv': 'adet / div',
+  'ov.cc.perDiv': 'adet = 1 div',
   'ov.cc.divEach': 'div / adet',
   'ov.cc.source': 'Fiyat listesi · {0} · {1}',
   'ov.cc.sourceTitle': 'Filtrenin kullandığı fiyat listesi',

@@ -687,7 +687,7 @@ export const ru: Record<string, string> = {
   'ov.cc.qtyTitle': 'Количество для оценки: введите любое число',
   'ov.cc.qtyReset': 'Вернуть размер стака',
   'ov.cc.unit': 'За шт.',
-  'ov.cc.perDiv': 'шт. за div',
+  'ov.cc.perDiv': 'шт. = 1 div',
   'ov.cc.divEach': 'div за шт.',
   'ov.cc.source': 'Прайс-лист · {0} · {1}',
   'ov.cc.sourceTitle': 'Прайс-лист, который использует фильтр',
