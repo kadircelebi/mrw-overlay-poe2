@@ -109,6 +109,8 @@ func Run(opt Options) {
 	} else {
 		svc.gamedata.Open()
 	}
+	// Lists older than the pack asks for are fetched by their first load.
+	svc.overlayCatalog.Renew(context.Background(), svc.gamedata.TradeLists())
 	notifier := notifications.New()
 	svc.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,
@@ -531,6 +533,7 @@ func Run(opt Options) {
 	if opt.GameDataDir == "" {
 		go svc.gamedata.Run(context.Background())
 	}
+	go svc.keepTradeLists(context.Background())
 	svc.eng = engine.New(engine.Options{
 		Dir:      opt.DataDir,
 		OutPath:  opt.OutPath,

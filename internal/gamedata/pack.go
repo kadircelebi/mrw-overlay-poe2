@@ -55,8 +55,13 @@ type Manifest struct {
 	Schema int       `json:"schema"`
 	Built  time.Time `json:"built"`
 	// MinApp is the oldest app version that can read the pack's files.
-	MinApp string            `json:"min_app,omitempty"`
-	Files  map[string]string `json:"files"` // path in the pack → SHA-256 (hex)
+	MinApp string `json:"min_app,omitempty"`
+	// TradeLists asks for the trade site's lists (modifiers, items, filters)
+	// to be fetched again where the stored copies are older than this time.
+	// The site adds a patch's new modifiers and bases over the hours after
+	// the patch; lists fetched before that would otherwise stay for a day.
+	TradeLists time.Time         `json:"trade_lists,omitzero"`
+	Files      map[string]string `json:"files"` // path in the pack → SHA-256 (hex)
 }
 
 // Pack is a checked pack.
