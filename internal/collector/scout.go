@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"poe2filter/internal/prices"
@@ -35,11 +36,6 @@ var scoutSkipCategories = map[string]bool{
 // gems stay with their level slider.
 func scoutUncutGem(text string) bool {
 	return strings.HasPrefix(text, "Uncut Skill Gem (Level ") || strings.HasPrefix(text, "Uncut Spirit Gem (Level ")
-}
-
-// LeagueSlug converts "Forbidden Rites" into "forbiddenrites".
-func LeagueSlug(league string) string {
-	return strings.ToLower(strings.ReplaceAll(league, " ", ""))
 }
 
 // FetchScout returns bulk-tradable items (currency, runes, omens, ...) and
@@ -86,7 +82,9 @@ func scoutCurrency(items []scoutItem) ([]prices.CurrencyPrice, float64) {
 
 func fetchScoutItems(ctx context.Context, c *http.Client, league string) ([]scoutItem, error) {
 	var items []scoutItem
-	if err := getJSON(ctx, c, fmt.Sprintf(scoutAPIURL, LeagueSlug(league)), &items); err != nil {
+	// poe2scout knows a league by its full name or by a short name of its
+	// own ("conquerors"); the name with its spaces taken out is neither.
+	if err := getJSON(ctx, c, fmt.Sprintf(scoutAPIURL, url.PathEscape(league)), &items); err != nil {
 		return nil, err
 	}
 	if len(items) == 0 {
