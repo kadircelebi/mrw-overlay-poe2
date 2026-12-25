@@ -22,6 +22,11 @@ func Licence(exeDir string) string {
 	}
 	data := packedFiles()
 	if len(data) == 0 {
+		if ext := externalPoBDir(); ext != "" {
+			if b, err := os.ReadFile(filepath.Join(ext, "LICENSE.md")); err == nil {
+				return cleanLicence(b)
+			}
+		}
 		return ""
 	}
 	r, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))

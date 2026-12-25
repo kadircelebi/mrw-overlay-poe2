@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"log"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -142,9 +141,11 @@ type AppService struct {
 	rebindOverlay  func(old, next overlay.Settings) error
 	hotkeyCapture  bool
 	// Chat command shortcuts held while the game is the active window.
-	chatMu     sync.Mutex
-	chatKeys   []string
-	gameActive atomic.Bool
+	chatMu       sync.Mutex
+	chatKeys     []string
+	chatPanelKey string
+	chatTexts    map[string]string
+	gameActive   atomic.Bool
 	// boxesShown is set while the boxes lie over the game: the game or one
 	// of the app's small windows over it is the active window (overGame).
 	boxesShown atomic.Bool
@@ -442,6 +443,7 @@ func (s *AppService) ShowSettings(section string) {
 		s.settingsWindow.Show()
 		s.settingsWindow.UnMinimise()
 		s.settingsWindow.Focus()
+		overlay.BringToFront(uintptr(s.settingsWindow.NativeWindow()))
 	})
 }
 
@@ -870,7 +872,7 @@ func (s *AppService) OpenAppUpdatePage() error {
 	if !strings.HasPrefix(url, "https://github.com/kadircelebi/mrw-overlay-poe2/releases/") {
 		return errors.New("invalid application update page")
 	}
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
+	return openURL(url)
 }
 
 // SearchItems finds uniques, currency and bases for the custom lists.
@@ -883,7 +885,7 @@ func (s *AppService) OpenGameFolder() error {
 	if s.meta.GameDir == "" {
 		return errors.New(i18n.T("err.gameDir"))
 	}
-	return exec.Command("explorer.exe", s.meta.GameDir).Start()
+	return openFolder(s.meta.GameDir)
 }
 
 // OpenDataFolder opens the app's data folder in Explorer.
@@ -891,7 +893,7 @@ func (s *AppService) OpenDataFolder() error {
 	if err := os.MkdirAll(s.meta.DataDir, 0o755); err != nil {
 		return err
 	}
-	return exec.Command("explorer.exe", s.meta.DataDir).Start()
+	return openFolder(s.meta.DataDir)
 }
 
 // HidePanel hides the tray panel.
@@ -923,6 +925,7 @@ func (s *AppService) showPanel() {
 		}
 		s.panel.Show()
 		s.panel.Focus()
+		overlay.BringToFront(uintptr(s.panel.NativeWindow()))
 	})
 }
 

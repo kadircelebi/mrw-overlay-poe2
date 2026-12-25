@@ -48,7 +48,7 @@ func hasFiles(dir string) bool {
 
 // Available reports whether this build of the app can run Path of Building.
 func Available(exeDir string) bool {
-	return hasFiles(filepath.Join(exeDir, "pob")) || hasPacked()
+	return hasFiles(filepath.Join(exeDir, "pob")) || hasPacked() || externalPoBDir() != ""
 }
 
 // unpackedName is a folder name only Files makes: the zip's hash.
@@ -63,6 +63,9 @@ func Files(exeDir, cacheDir string) (string, error) {
 	}
 	data := packedFiles()
 	if len(data) == 0 {
+		if ext := externalPoBDir(); ext != "" {
+			return ext, nil
+		}
 		return "", ErrUnavailable
 	}
 	sum := sha256.Sum256(data)

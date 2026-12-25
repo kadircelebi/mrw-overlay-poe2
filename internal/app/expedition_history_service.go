@@ -3,10 +3,13 @@ package app
 import (
 	"image"
 	"log"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
 	"unicode"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/overlay"
@@ -204,6 +207,14 @@ func (s *AppService) syncExpeditionStrip() {
 // the price check opened over it.
 func showOver(w *page, r image.Rectangle) {
 	hwnd := uintptr(w.NativeWindow())
+	if runtime.GOOS == "linux" && !r.Empty() && application.Get() != nil {
+		lw, lh := r.Dx(), r.Dy()
+		if scr, err := w.window().GetScreen(); err == nil && scr != nil && scr.ScaleFactor > 0 {
+			lw = max(1, int(float64(lw)/float64(scr.ScaleFactor)))
+			lh = max(1, int(float64(lh)/float64(scr.ScaleFactor)))
+		}
+		application.InvokeSync(func() { overlay.SyncWindowSize(hwnd, lw, lh) })
+	}
 	if w.IsVisible() {
 		overlay.MoveTo(hwnd, r)
 		return

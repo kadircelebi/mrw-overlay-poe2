@@ -307,6 +307,7 @@ func (s *AppService) ShowTracker() {
 		s.trackerWindow.Show()
 		s.trackerWindow.UnMinimise()
 		s.trackerWindow.Focus()
+		overlay.BringToFront(uintptr(s.trackerWindow.NativeWindow()))
 	})
 }
 

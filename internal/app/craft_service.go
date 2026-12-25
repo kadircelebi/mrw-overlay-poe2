@@ -135,6 +135,7 @@ func (s *AppService) placeCraftWindow() {
 	}
 	s.craftWindow.Show()
 	s.craftWindow.Focus()
+	overlay.BringToFront(uintptr(s.craftWindow.NativeWindow()))
 }
 
 // CraftImport is the copied item the craft page turns into a draft.

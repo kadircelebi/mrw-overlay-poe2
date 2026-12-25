@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -160,6 +161,7 @@ func Run(opt Options) {
 	}
 
 	var tray *application.SystemTray
+	configureDisplayBackend()
 	app := application.New(application.Options{
 		Windows: application.WindowsOptions{
 			AdditionalBrowserArgs: browserArgs,
@@ -167,6 +169,7 @@ func Run(opt Options) {
 			DisableQuitOnLastWindowClosed: true,
 			WndProcInterceptor:            logQuitMessages,
 		},
+		Linux:        application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
 		Name:         "MrW Overlay for POE 2",
 		Description:  i18n.T("app.description"),
 		ErrorHandler: logAppError,
@@ -229,7 +232,7 @@ func Run(opt Options) {
 		Width:            panelWidth,
 		Height:           panelHeight,
 		Frameless:        true,
-		AlwaysOnTop:      true,
+		AlwaysOnTop:      runtime.GOOS != "linux",
 		Hidden:           true,
 		DisableResize:    true,
 		HideOnEscape:     true,

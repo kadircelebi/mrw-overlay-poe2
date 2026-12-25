@@ -2,6 +2,7 @@ package app
 
 import (
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -10,6 +11,12 @@ import (
 	"poe2filter/internal/overlay"
 )
 
+type globalShortcutRegistrar interface {
+	IsRegistered(accelerator string) bool
+	Register(accelerator string, callback func()) error
+	Unregister(accelerator string) error
+}
+
 // syncChatShortcuts holds the in-game shortcuts only while the game is the
 // active window, so the keys stay free for every other program: the chat
 // commands (when switched on) and the one that opens the main panel.
@@ -17,40 +24,77 @@ func (s *AppService) syncChatShortcuts() {
 	if s.app == nil {
 		return
 	}
+	s.syncChatShortcutsWith(
+		s.app.GlobalShortcut,
+		func(text string) { go s.sendChatCommand(text) },
+		func() { application.InvokeAsync(s.showPanel) },
+	)
+}
+
+func (s *AppService) chatTextFor(hotkey string) (string, bool) {
+	s.chatMu.Lock()
+	defer s.chatMu.Unlock()
+	text, ok := s.chatTexts[hotkey]
+	return text, ok
+}
+
+func (s *AppService) syncChatShortcutsWith(reg globalShortcutRegistrar, onChat func(string), onPanel func()) {
 	s.overlayMu.RLock()
 	settings, capture := s.overlaySettings, s.hotkeyCapture
 	s.overlayMu.RUnlock()
 	var want []overlay.ChatCommand
-	panelKey := ""
-	if !capture && s.gameActive.Load() {
+	wantPanel := ""
+	if !capture && (s.gameActive.Load() || overlay.PersistentGlobalShortcuts()) {
 		if settings.ChatEnabled {
 			want = settings.ChatCommands()
 		}
-		panelKey = settings.PanelHotkey
+		if settings.PanelHotkey != "" && s.tray != nil {
+			wantPanel = settings.PanelHotkey
+		}
+	}
+
+	wantChatKeys := make([]string, 0, len(want))
+	wantTexts := make(map[string]string, len(want))
+	for _, c := range want {
+		wantChatKeys = append(wantChatKeys, c.Hotkey)
+		wantTexts[c.Hotkey] = c.Text
 	}
 
 	s.chatMu.Lock()
 	defer s.chatMu.Unlock()
+	// Always refresh command texts so editing a command without changing its
+	// hotkey takes effect immediately without re-registering portal shortcuts.
+	s.chatTexts = wantTexts
+	if slices.Equal(s.chatKeys, wantChatKeys) && s.chatPanelKey == wantPanel {
+		return
+	}
 	for _, key := range s.chatKeys {
-		if s.app.GlobalShortcut.IsRegistered(key) {
-			_ = s.app.GlobalShortcut.Unregister(key)
+		if reg.IsRegistered(key) {
+			_ = reg.Unregister(key)
 		}
+	}
+	if s.chatPanelKey != "" && reg.IsRegistered(s.chatPanelKey) {
+		_ = reg.Unregister(s.chatPanelKey)
 	}
 	s.chatKeys = nil
+	s.chatPanelKey = ""
 	for _, c := range want {
-		text := c.Text
-		if err := s.app.GlobalShortcut.Register(c.Hotkey, func() { go s.sendChatCommand(text) }); err != nil {
-			log.Printf("chat shortcut %s: %v", c.Hotkey, err)
+		hotkey := c.Hotkey
+		if err := reg.Register(hotkey, func() {
+			if text, ok := s.chatTextFor(hotkey); ok {
+				onChat(text)
+			}
+		}); err != nil {
+			log.Printf("chat shortcut %s: %v", hotkey, err)
 			continue
 		}
-		s.chatKeys = append(s.chatKeys, c.Hotkey)
+		s.chatKeys = append(s.chatKeys, hotkey)
 	}
-	if panelKey != "" && s.tray != nil {
-		err := s.app.GlobalShortcut.Register(panelKey, func() { application.InvokeAsync(s.showPanel) })
-		if err != nil {
-			log.Printf("panel shortcut %s: %v", panelKey, err)
+	if wantPanel != "" {
+		if err := reg.Register(wantPanel, onPanel); err != nil {
+			log.Printf("panel shortcut %s: %v", wantPanel, err)
 		} else {
-			s.chatKeys = append(s.chatKeys, panelKey)
+			s.chatPanelKey = wantPanel
 		}
 	}
 }

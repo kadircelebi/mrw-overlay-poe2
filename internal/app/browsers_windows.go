@@ -1,3 +1,5 @@
+//go:build windows
+
 package app
 
 import (
@@ -88,7 +90,7 @@ func (s *AppService) OpenBrowserExtensionFolder() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return dir, exec.Command("explorer.exe", dir).Start()
+	return dir, openFolder(dir)
 }
 
 func appPath(exe string) string {

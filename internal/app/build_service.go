@@ -212,6 +212,7 @@ func (s *AppService) placeBuildWindow() {
 	}
 	s.buildWindow.Show()
 	s.buildWindow.Focus()
+	overlay.BringToFront(uintptr(s.buildWindow.NativeWindow()))
 	s.buildWindow.tell("build-shown", nil)
 }
 

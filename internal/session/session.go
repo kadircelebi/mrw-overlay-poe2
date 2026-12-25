@@ -25,6 +25,10 @@ var valid = regexp.MustCompile(`^[A-Za-z0-9]{16,128}$`)
 
 var ErrInvalid = errors.New("session value has an unexpected format")
 
+// ErrLocked means that the key to the stored secrets is there but cannot be
+// read now, as with a locked keyring on Linux. What it sealed is still good.
+var ErrLocked = errors.New("the system keyring is locked, unlock it and try again")
+
 type Store struct {
 	mu   sync.Mutex
 	path string

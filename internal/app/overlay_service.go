@@ -733,8 +733,11 @@ const quietEscape = "Escape"
 // shortcut meanwhile, so it closes this window and not the game's panels.
 func (s *AppService) closeQuietOverlay(shown int64) {
 	hwnd := uintptr(s.overlayWindow.NativeWindow())
-	holdsEscape := s.app.GlobalShortcut.IsRegistered(quietEscape) ||
-		s.app.GlobalShortcut.Register(quietEscape, s.HideOverlay) == nil
+	holdsEscape := false
+	if !overlay.PersistentGlobalShortcuts() {
+		holdsEscape = s.app.GlobalShortcut.IsRegistered(quietEscape) ||
+			s.app.GlobalShortcut.Register(quietEscape, s.HideOverlay) == nil
+	}
 	held := overlay.MouseButtonDown()
 	for range time.Tick(10 * time.Millisecond) {
 		if s.quietShown.Load() != shown {

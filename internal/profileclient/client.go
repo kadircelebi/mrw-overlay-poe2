@@ -74,9 +74,14 @@ func (c *Client) installKey(ctx context.Context) (string, error) {
 		return c.key, nil
 	}
 	if sealed, err := os.ReadFile(c.keyPath); err == nil {
-		if plain, err := session.UnprotectSecret(sealed); err == nil && len(plain) > 0 {
+		plain, err := session.UnprotectSecret(sealed)
+		if err == nil && len(plain) > 0 {
 			c.key = string(plain)
 			return c.key, nil
+		}
+		if errors.Is(err, session.ErrLocked) {
+			// A new key in its place would lose the profiles it owns.
+			return "", err
 		}
 	}
 	var out struct {

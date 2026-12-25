@@ -457,3 +457,19 @@ func WindowVisible(hwnd uintptr) bool {
 	r, _, _ := procIsWindowVisible.Call(hwnd)
 	return r != 0
 }
+
+// PersistentGlobalShortcuts is false on Windows: hotkeys are bound only while
+// the game is active.
+func PersistentGlobalShortcuts() bool { return false }
+
+// RegisterWindow is a no-op on Windows.
+func RegisterWindow(uintptr, bool, bool, bool) {}
+
+// SyncWindowSize is a no-op on Windows.
+func SyncWindowSize(uintptr, int, int) {}
+
+// BringToFront is a no-op on Windows.
+func BringToFront(uintptr) {}
+
+// SetClickThrough is a no-op on Windows (Wails handles WS_EX_TRANSPARENT).
+func SetClickThrough(uintptr, bool) {}

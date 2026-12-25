@@ -71,6 +71,10 @@ type page struct {
 	box func() bool
 	// sized: the player can move and size it, and finds it again as it was.
 	sized bool
+	// Linux window registration flags.
+	clickThrough bool // let mouse events pass through to the game
+	alwaysOnTop  bool // keep window above the game
+	transparent  bool // transparent GTK4 window background
 	// fresh is a new framework window for it, not made yet.
 	fresh func() application.Window
 	now   atomic.Pointer[application.Window]
@@ -121,7 +125,9 @@ func (pg *page) SetScreen(s *application.Screen) application.Window {
 func (pg *page) SetSize(w, h int) application.Window  { return pg.window().SetSize(w, h) }
 func (pg *page) SetZoom(z float64) application.Window { return pg.window().SetZoom(z) }
 func (pg *page) SetIgnoreMouseEvents(ignore bool) application.Window {
-	return pg.window().SetIgnoreMouseEvents(ignore)
+	w := pg.window()
+	overlay.SetClickThrough(uintptr(w.NativeWindow()), ignore)
+	return w.SetIgnoreMouseEvents(ignore)
 }
 func (pg *page) SetBackgroundColour(c application.RGBA) application.Window {
 	return pg.window().SetBackgroundColour(c)
@@ -169,7 +175,14 @@ type pages struct {
 func (p *pages) add(opt application.WebviewWindowOptions, leave onLeave, closed func(), each ...func(application.Window)) *page {
 	// The frame follows the system's theme all the same (FollowSystemTheme).
 	opt.Windows.Theme = application.Light
-	pg := &page{name: opt.Name, leave: leave, sized: !opt.DisableResize}
+	pg := &page{
+		name:         opt.Name,
+		leave:        leave,
+		sized:        !opt.DisableResize,
+		clickThrough: opt.IgnoreMouseEvents,
+		alwaysOnTop:  opt.AlwaysOnTop,
+		transparent:  opt.BackgroundType == application.BackgroundTypeTransparent,
+	}
 	pg.fresh = func() application.Window {
 		if opt.BackgroundType == application.BackgroundTypeSolid && p.background != nil {
 			opt.BackgroundColour = p.background()
@@ -187,6 +200,7 @@ func (p *pages) add(opt application.WebviewWindowOptions, leave onLeave, closed 
 		})
 		w.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) { p.pass(pg, w, pageRuntime) })
 		w.OnWindowEvent(events.Windows.WebViewNavigationCompleted, func(*application.WindowEvent) { p.pass(pg, w, pageLoaded) })
+		w.OnWindowEvent(events.Linux.WindowLoadFinished, func(*application.WindowEvent) { p.pass(pg, w, pageLoaded) })
 		for _, f := range each {
 			f(w)
 		}
@@ -313,13 +327,20 @@ func (p *pages) pass(pg *page, w application.Window, steps pageStep) {
 	pg.steps |= steps
 	done := had != pageDone && pg.steps == pageDone
 	confine, place, maximised := pg.confine, pg.place, pg.maximised
+	clickThrough, alwaysOnTop, transparent := pg.clickThrough, pg.alwaysOnTop, pg.transparent
 	p.mu.Unlock()
 	if !done {
 		return
 	}
-	if confine {
-		// The window procedure must be replaced on the UI thread.
-		application.InvokeSync(func() { overlay.Confine(uintptr(w.NativeWindow())) })
+	if application.Get() != nil {
+		application.InvokeSync(func() {
+			hwnd := uintptr(w.NativeWindow())
+			overlay.RegisterWindow(hwnd, clickThrough, alwaysOnTop, transparent)
+			if confine {
+				// The window procedure must be replaced on the UI thread.
+				overlay.Confine(hwnd)
+			}
+		})
 	}
 	if place != (application.Rect{}) && (p.onScreen == nil || p.onScreen(place)) {
 		w.SetBounds(place)
