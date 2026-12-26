@@ -62,7 +62,9 @@ function match(block, data) {
   });
   return byPool(named.filter(m => m.tier === block.tier && sameShape(m)))[0]
     || byPool(named.filter(sameShape))[0]
-    || byPool(named.filter(m => m.tier === block.tier))[0]
+    // Reworded since the data was made. A pool of its own (pools.mjs) is only
+    // taken by its wording: every alloy's modifier is called "Verisium".
+    || byPool(named.filter(m => m.tier === block.tier && !m.extra))[0]
     || byPool(rows.filter(sameShape))[0]
     || null;
 }

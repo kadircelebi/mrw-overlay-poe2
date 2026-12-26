@@ -16,7 +16,7 @@ const copied = (base, ilvl, affixes) => ({ class: 'Rings', rarity: 'rare', baseT
   raw: `Item Class: Rings\nRarity: Rare\nTorment Turn\n${base}\n--------\nItem Level: ${ilvl}\n--------\n${affixes}` });
 
 test('the shipped rules hold the genesis tree: rings and belts, caster and minion', () => {
-  assert.deepEqual(dataPoolIds(craftRules.pools), ['genesis']);
+  assert.deepEqual(dataPoolIds(craftRules.pools), ['genesis', 'aldur']);
   assert.equal(craftRules.pools.genesis.rows.length, 151);
   const count = (data, kind) => of(data).filter(m => m.tags.includes(kind)).length;
   assert.deepEqual([count(rings, 'caster'), count(rings, 'minion'), count(belts, 'caster'), count(belts, 'minion')], [43, 36, 40, 38]);

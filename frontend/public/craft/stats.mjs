@@ -44,7 +44,7 @@ export function baseStats(base, item) {
       if (m[3] === 'Attack Speed') speedInc += value;
     }
     if ((m = /^\+(\d+(?:\.\d+)?)% to Critical Hit Chance$/.exec(line))) critFlat += Number(m[1]);
-    if ((m = /^Adds (\d+) to (\d+) (\w+) Damage$/.exec(line))) {
+    if ((m = /^Adds (\d+) to (\d+) (\w+) [Dd]amage$/.exec(line))) {
       if (m[3] === 'Physical') { physAdd[0] += Number(m[1]); physAdd[1] += Number(m[2]); }
       else if (elements.includes(m[3])) {
         const sum = added[m[3]] ||= [0, 0];

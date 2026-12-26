@@ -133,7 +133,7 @@ export function groupSteps(steps) {
 
 // What the steps from first to last changed, taken together.
 export const changesOver = (view, first, last) =>
-  modChanges(view.states[first - 1], view.states[last], { removed: true });
+  modChanges(view.states[first - 1], view.states[last], { removed: true, inPlace: first === last && view.steps[first - 1]?.op === 'rune' });
 
 // How many of each currency the steps used: [{ id, n }], in order of first use.
 export function usedOver(steps) {

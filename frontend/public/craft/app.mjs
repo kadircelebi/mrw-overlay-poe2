@@ -10,6 +10,7 @@ import { infuserRules, maxQuality, qualityOrb, infuserBeyond, currentQuality, co
 import { omenDefinitions, relevantOmens, omenEffects, filterOmenRows, orbOmenReason, applyOrbOmens } from './omens.mjs';
 import { t, setLang, locale, num, variantName, currentLang } from './i18n.mjs';
 import { pageFor, importItem, runesFor, runeStatLines } from './import.mjs';
+import { conversionRunes, applyConversion } from './convert.mjs';
 import { baseStats, requirementLine } from './stats.mjs';
 import { lineKey, targetOf, hasTarget, targetReason, fastRunner, stats, histogram } from './simulate.mjs';
 import { corrupt, corruptReason, corruptOutcomes, isLocked } from './corrupt.mjs';
@@ -43,7 +44,7 @@ let savedId = '';
 // The game's version ("1.0.0c"), which the app reads from the game itself; ''
 // until it has told, or when it cannot.
 let gameVersion = '';
-let runes = {}, specials = {}, specialSelected = 'preserved-rib', prices = {currency:[]}, priceOverrides = {}, archives = [], sessionStart = new Date().toISOString();
+let runes = {}, conversions = {}, specials = {}, specialSelected = 'preserved-rib', prices = {currency:[]}, priceOverrides = {}, archives = [], sessionStart = new Date().toISOString();
 // Legacy archives remain in the draft, but are no longer created or displayed.
 const storageKey = 'mrw-craft-v1';
 let mode = 'basic', omens = {}, activeOmens = {basic:[],desecrate:[],essence:[],liquid:[]};
@@ -98,7 +99,7 @@ function withRunes(state, list) {
   delete next.rune; delete next.runePool;
   return next;
 }
-const runeShort = r => r.kind === 'pool' ? r.label : r.kind === 'suffix' ? '+1 Suffix' : '+1 Crafted';
+const runeShort = r => r.kind === 'pool' ? r.label : r.kind === 'suffix' ? '+1 Suffix' : r.kind === 'convert' ? `→ ${r.to[0].toUpperCase()}${r.to.slice(1)}` : '+1 Crafted';
 // The runes of the current page ("Gloves: Can roll Marksman modifiers").
 const pageRunes = (page = item.base) => Object.entries(runes).filter(([, r]) => r.pages.includes(page));
 function persist() {
@@ -149,7 +150,7 @@ function commit(next, label, usage = null, { newSession = false, shared = null, 
   if (otherBase || fromGame) baseCost = null;
   // Removed modifiers are listed only after a currency; one taken off by
   // hand needs no reminder.
-  const changes = newSession ? null : modChanges(item, next, { removed: usages.length > 0 });
+  const changes = newSession ? null : modChanges(item, next, { removed: usages.length > 0, inPlace: op === 'rune' });
   // The base's affix limits travel with the item for the engine.
   item = { ...next, baseSlots: currentBase(next)?.slots || null };
   lastChange = changes && anyChange(changes) ? { item, at: performance.now(), ...changes } : null;
@@ -242,13 +243,13 @@ function renderClassPicker() {
     }));
     select.value = id;
     select.disabled = Boolean(item.reveal) || Boolean(id && runes[id]?.bound);
-    select.title = id && runes[id] ? runes[id].text : '';
+    select.title = id && runes[id] ? runes[id].effect || runes[id].text : '';
     select.onchange = () => setRune(i, select.value);
     wrap.append(label, select);
     return wrap;
   }));
   $('rune-hint').textContent = !sockets ? (available.length ? t('rune.needSocket') : '')
-    : list.some(id => runes[id]?.bound) ? t('rune.bound') : t('rune.hint');
+    : list.some(id => runes[id]?.bound) ? t('rune.bound') : t('rune.hint') + (available.some(([, r]) => r.kind === 'convert') ? ` ${t('rune.convertHint')}` : '');
   $('source-link').href = `https://poe2db.tw/us/${encodeURIComponent(item.base)}#ModifiersCalc`;
 }
 
@@ -342,7 +343,7 @@ ${t('mod.retired')}` : '');
     row.append(text, mark);
     const was = change?.changed.find(c => c.index === index);
     if (change?.added.includes(index)) flag(row, text, t('mod.flag.new'), t('mod.flag.newHint'));
-    else if (was) flag(row, text, t('mod.flag.changed'), String(was.old.values) !== String(mod.values) ? t('mod.flag.was', rolledWithRange(was.old)) : '');
+    else if (was) flag(row, text, t('mod.flag.changed'), was.old.text !== mod.text || String(was.old.values) !== String(mod.values) ? t('mod.flag.was', rolledWithRange(was.old)) : '');
     row.onclick = event => {
       if (held || event.target.closest('.mod-editor')) return;
       openMod = openMod === key ? '' : key; renderItem();
@@ -443,7 +444,7 @@ function renderProps(state, props, runeLines) {
       for (const e of stats.elemental) line(`${e.kind} Damage`, `${e.min}-${e.max}`, true);
       line('Critical Hit Chance', `${stats.crit.toFixed(2)}%`, stats.crit !== plain.crit);
       line('Attacks per Second', stats.aps.toFixed(2), stats.aps !== plain.aps);
-      line('DPS', `${num(stats.dps, 1)} (P ${num(stats.pdps, 1)} · E ${num(stats.edps, 1)})`, false, 'dps');
+      line('DPS', `${num(stats.dps, 1)} (P ${num(stats.pdps, 1)} · E ${num(stats.edps, 1)}${stats.cdps ? ` · C ${num(stats.cdps, 1)}` : ''})`, false, 'dps');
     }
   }
   if (state.catalyst?.quality) line(`Quality (${catalystTypes[state.catalyst.id]?.label || '?'} Modifiers)`, `+${state.catalyst.quality}%`, true);
@@ -457,7 +458,7 @@ function renderProps(state, props, runeLines) {
   });
   for (const text of state.runeStats || []) runeLines.append(element('div', text, 'rune'));
   for (const id of runesOf(state)) if (runes[id]) {
-    const line = element('div', runes[id].text, 'rune'); line.title = runes[id].name; runeLines.append(line);
+    const line = element('div', runes[id].text, 'rune'); line.title = runes[id].effect ? `${runes[id].name}: ${runes[id].effect}` : runes[id].name; runeLines.append(line);
   }
   const req = base ? requirementLine(base.req || {}) : '';
   if (req) props.append(element('div', req, 'req'));
@@ -1060,7 +1061,14 @@ function setRune(index, id) {
     const list = runesOf(item), rune = runes[id], current = runes[list[index]];
     if (current?.bound || (id && list.includes(id)) || (!rune && !current)) { renderItem(); return; }
     list[index] = rune ? id : '';
-    commit(withRunes({ ...item, sockets: socketsOf(item) }, list), rune ? t('rune.socketed', rune.name) : t('rune.swapped', current.name),
+    // A rune of Aldur does its work as it goes in.
+    let base = item, label = rune ? t('rune.socketed', rune.name) : t('rune.swapped', current.name);
+    if (rune?.kind === 'convert') {
+      let done;
+      try { done = applyConversion(item, data(), rune, conversions); } catch (error) { renderItem(); throw error; }
+      base = done.item; label = done.count ? t('rune.converted', done.count, rune.name) : t('rune.convertedNone', rune.name);
+    }
+    commit(withRunes({ ...base, sockets: socketsOf(item) }, list), label,
       rune ? payment(id, rune) : null, { op: 'rune' });
   });
 }
@@ -1819,7 +1827,8 @@ try {
   if (rules['greater-orb-of-augmentation']) rules['greater-orb-of-augmentation'].name = 'Greater Orb of Augmentation';
   // PoE2DB names the Vaal Orb after the Perfect Exalted Orb.
   if (rules['vaal-orb']) rules['vaal-orb'].name = 'Vaal Orb';
-  specials = mergeRules(specialData.rules, craftRules.specials); runes = specialData.runes || {};
+  specials = mergeRules(specialData.rules, craftRules.specials);
+  conversions = craftRules.conversions || {}; runes = { ...(specialData.runes || {}), ...conversionRunes(conversions) };
   omens = omenDefinitions(rules);
   if (omens['omen-of-the-liege']) omens['omen-of-the-liege'].icon = 'Art/2DItems/Currency/Omens/OmenOnAbyssGuarenteedLichTypeMod2.webp';
   let restored = false;
