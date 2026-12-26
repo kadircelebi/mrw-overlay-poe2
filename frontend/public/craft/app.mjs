@@ -333,13 +333,13 @@ function renderItem() {
     text.title = mod.forgemark ? t('forge.markHint') : `${mod.name}${mod.forged && Number.isFinite(mod.tier) && mod.pool !== 'bloodmark' ? ` · T${mod.tier}` : ''} · ${mod.desecrated ? 'Desecrated' : mod.pool}${mod.fractured && isCrafted(mod) ? ' · Crafted' : ''}${mod.fractured ? ' · Fractured' : ''}${raised ? ` · ${rolledWithRange(mod)} + ${item.catalyst.quality}%` : ''}` +
       (legacy ? `
 ${t('mod.retired')}` : '');
-    const tier = element('span', !mod.forgemark && isCrafted(mod) ? 'C' : tierTag(mod), 'mod-tier');
+    const mark = element('span', !mod.forgemark && isCrafted(mod) ? 'C' : tierTag(mod), 'mod-tier');
     if (legacy) {
-      const mark = element('span', '!', 'retired-tag');
-      mark.title = t('mod.retired');
-      tier.prepend(mark);
+      const warning = element('span', '!', 'retired-tag');
+      warning.title = t('mod.retired');
+      mark.prepend(warning);
     }
-    row.append(text, tier);
+    row.append(text, mark);
     const was = change?.changed.find(c => c.index === index);
     if (change?.added.includes(index)) flag(row, text, t('mod.flag.new'), t('mod.flag.newHint'));
     else if (was) flag(row, text, t('mod.flag.changed'), String(was.old.values) !== String(mod.values) ? t('mod.flag.was', rolledWithRange(was.old)) : '');
@@ -1000,12 +1000,12 @@ function renderMods() {
         description.append(element('p', row.text));
         const eligible = potential.some(m => m.source_id === row.source_id);
         const weight = potential.find(m => m.source_id === row.source_id)?.weight ?? row.weight;
-        const share = chance?.odds ? (chance.odds.get(row.source_id) ? pct(chance.odds.get(row.source_id)) : '—')
+        const portion = chance?.odds ? (chance.odds.get(row.source_id) ? pct(chance.odds.get(row.source_id)) : '—')
           : eligible && total ? `${num(weight / total * 100, 3)}%` : '—';
         const facts = element('small', `${row.name} · ilvl ${row.required_ilvl} · w ${row.weight}`);
         const note = weightMark(row);
         if (note) facts.append(note);
-        facts.append(` · ${share}`);
+        facts.append(` · ${portion}`);
         description.append(facts);
         const button = element('button', active ? '✓' : existing ? '↔' : '+');
         const reason = share ? t('share.noHand') : listReason(row, existingIndex);
@@ -1352,14 +1352,14 @@ function markRemoval(action) {
   try { removal = effectsFor('basic', selected, rule).removal || {}; } catch { return; }
   const options = removable(item, removal);
   if (!options.length) return;
-  const share = Math.min(1, (removal.count || 1) / options.length);
+  const odds = Math.min(1, (removal.count || 1) / options.length);
   for (const row of rows) {
     const hit = options.includes(Number(row.dataset.index));
     row.classList.add(hit ? 'may-remove' : 'kept');
     if (hit) {
-      const odds = element('span', t('remove.odds', num(share * 100, share < 1 ? 1 : 0)), 'remove-odds');
-      odds.title = t('remove.oddsHint');
-      row.querySelector('.mod-side').append(odds);
+      const tag = element('span', t('remove.odds', num(odds * 100, odds < 1 ? 1 : 0)), 'remove-odds');
+      tag.title = t('remove.oddsHint');
+      row.querySelector('.mod-side').append(tag);
     }
   }
 }
