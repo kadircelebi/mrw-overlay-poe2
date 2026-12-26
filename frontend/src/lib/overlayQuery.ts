@@ -3,6 +3,7 @@ import { searchRange } from './modDirection'
 import type { EvaluateRequest, SelectedFilter, SelectedStat, SelectedStatGroup } from '../../bindings/poe2filter/internal/trade/models'
 import { t } from './i18n.svelte'
 import { finite, round, searchLines } from './searchLines'
+import { searchesSockets } from './pricePreset'
 
 export { pickVersion, round, searchesFractured, withPlain } from './searchLines'
 
@@ -84,8 +85,7 @@ export function propertyFiltersFor(item: Item): PropertyFilter[] {
     if (item.gemSockets > 0) out.push({ group: 'misc_filters', id: 'gem_sockets', name: 'Gem Sockets', value: String(item.gemSockets), enabled: true, min: item.gemSockets })
   }
   if (item.runeSockets > 0) {
-    // An exceptional item is priced by its extra sockets, so they are searched.
-    out.push({ group: 'equipment_filters', id: 'rune_sockets', name: 'Rune Sockets', value: String(item.runeSockets), enabled: item.exceptional, min: item.runeSockets })
+    out.push({ group: 'equipment_filters', id: 'rune_sockets', name: 'Rune Sockets', value: String(item.runeSockets), enabled: searchesSockets(item), min: item.runeSockets })
   }
   // DPS first: it is what the eye looks for on a weapon.
   const order = ['dps', 'pdps', 'edps']

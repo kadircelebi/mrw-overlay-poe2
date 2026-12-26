@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { aboveNormalQuality, applyPreset, defaultPreset, isCraftBase, presetsFor, priceKind, quickPicks, searchesBase, searchesRequirement, startFor } from '../src/lib/pricePreset.ts'
+import { aboveNormalQuality, applyPreset, defaultPreset, isCraftBase, presetsFor, priceKind, quickPicks, searchesBase, searchesRequirement, searchesSockets, startFor } from '../src/lib/pricePreset.ts'
 import { pickVersion, withPlain } from '../src/lib/searchLines.ts'
 
 const mod = (key, text, tier, extra = {}) => ({ key, statId: `explicit.${key}`, text, tier, type: 'explicit', values: [1], ...extra })
@@ -196,4 +196,12 @@ test('presets keep to the version of a fractured modifier the player ticked', ()
     applyPreset(preset, amulet, list, [])
     assert.deepEqual(ticked(list), want)
   }
+})
+
+test('rune sockets are searched when they are more than the item normally takes', () => {
+  const sockets = (over) => searchesSockets(item({ class: 'Foci', rarity: 'unique', runeSockets: 0, extraSockets: false, exceptional: false, ...over }))
+  assert.equal(sockets({}), false)
+  assert.equal(sockets({ runeSockets: 1 }), false)
+  assert.equal(sockets({ runeSockets: 2, extraSockets: true }), true)
+  assert.equal(sockets({ rarity: 'normal', runeSockets: 2, exceptional: true }), true)
 })

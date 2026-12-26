@@ -76,8 +76,11 @@ type Item struct {
 	ItemLevel     int               `json:"itemLevel"`
 	RequiredLevel int               `json:"requiredLevel"`
 	Quality       int               `json:"quality"`
-	// RuneSockets counts the "S" entries of the Sockets line.
+	// RuneSockets counts the "S" entries of the Sockets line, not jewel sockets.
 	RuneSockets int `json:"runeSockets"`
+	// ExtraSockets is set when those are more than the item normally takes
+	// (an exceptional drop, a corruption): the search then asks for them.
+	ExtraSockets bool `json:"extraSockets"`
 	// A gem's level and support sockets ("Sockets: G G"); zero on other items.
 	GemLevel   int `json:"gemLevel"`
 	GemSockets int `json:"gemSockets"`
@@ -270,7 +273,7 @@ func ParseItemWith(raw string, catalog Catalog, opts ParseOptions) (Item, error)
 		case strings.HasPrefix(plainLine, "Stack Size:"):
 			item.StackSize = stackSize(strings.TrimPrefix(plainLine, "Stack Size:"))
 		case strings.HasPrefix(plainLine, "Sockets:"):
-			item.RuneSockets = len(strings.Fields(strings.TrimPrefix(plainLine, "Sockets:")))
+			item.RuneSockets = countSockets(strings.TrimPrefix(plainLine, "Sockets:"))
 		case strings.HasPrefix(line, "Armour:") || strings.HasPrefix(line, "Evasion Rating:") || strings.HasPrefix(line, "Energy Shield:") || strings.HasPrefix(line, "Spirit:") || strings.HasPrefix(line, "Runic Ward:"):
 			parts := strings.SplitN(line, ":", 2)
 			item.Properties = append(item.Properties, ItemProperty{Name: parts[0], Value: strings.TrimSpace(parts[1])})
@@ -486,6 +489,7 @@ func ParseItemWith(raw string, catalog Catalog, opts ParseOptions) (Item, error)
 	if m := uncutGemLevelRE.FindStringSubmatch(item.BaseType); m != nil && item.GemLevel == 0 {
 		item.GemLevel, _ = strconv.Atoi(m[1])
 	}
+	item.ExtraSockets = hasExtraSockets(&item)
 	item.Exchange = catalog.exchangeID(item)
 	if lang != "" {
 		showLocal(&item, kept, local)

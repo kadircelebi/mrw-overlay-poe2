@@ -22,6 +22,7 @@
   import { buildMarketRegex } from './lib/marketRegex'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
+  import { searchesSockets } from './lib/pricePreset'
   import { keepPage } from './lib/pageKeep'
   import { tabsToKeep } from './lib/pageState'
   import { allOn, buildRequest, categoryFor, choicesFor, classForCategory, isGem, nextSort, searchLabel, searchedStats, statSortKey, type ModChoice, type SortOption, type SortState } from './lib/overlayQuery'
@@ -34,7 +35,7 @@
   function blankItem(): Item {
     return {
       raw: '', class: '', rarity: '', name: '', baseType: '',
-      itemLevel: 0, requiredLevel: 0, quality: 0, runeSockets: 0, gemLevel: 0, gemSockets: 0, gemCorruption: 0, exceptional: false, stackSize: 0, unidentified: false, fractured: false, corrupted: false, twiceCorrupted: false, mirrored: false, sanctified: false, properties: [], mods: [],
+      itemLevel: 0, requiredLevel: 0, quality: 0, runeSockets: 0, extraSockets: false, gemLevel: 0, gemSockets: 0, gemCorruption: 0, exceptional: false, stackSize: 0, unidentified: false, fractured: false, corrupted: false, twiceCorrupted: false, mirrored: false, sanctified: false, properties: [], mods: [],
     }
   }
 
@@ -406,8 +407,7 @@
     statGroups = [{ key: nextGroupKey++, type: 'and', choiceKeys: choices.filter((choice) => choice.mod.statId).map((choice) => choice.mod.key), weights: {} }]
     itemQuery = searchLabel(selectedItem)
     seedTypeFilters(selectedItem.rarity, selectedItem.class)
-    // An exceptional item is priced by its extra sockets.
-    if (selectedItem.exceptional && selectedItem.runeSockets > 0) {
+    if (searchesSockets(selectedItem)) {
       filters = { ...filters, [stateKey('equipment_filters', 'rune_sockets')]: { min: selectedItem.runeSockets } }
     }
     // A gem is priced by its level, quality and sockets.
@@ -854,7 +854,7 @@
     const selected = (query.groups?.length ? query.groups.flatMap((group) => group.stats ?? []) : query.stats ?? [])
     item = {
       raw: '', class: '', rarity: query.rarity, name: query.name, baseType: query.baseType,
-      itemLevel: 0, requiredLevel: 0, quality: 0, runeSockets: 0, gemLevel: 0, gemSockets: 0, gemCorruption: 0, exceptional: false, stackSize: 0,
+      itemLevel: 0, requiredLevel: 0, quality: 0, runeSockets: 0, extraSockets: false, gemLevel: 0, gemSockets: 0, gemCorruption: 0, exceptional: false, stackSize: 0,
       unidentified: query.filters?.some((filter) => filter.group === 'misc_filters' && filter.id === 'identified' && filter.option === 'false') ?? false,
       fractured: query.filters?.some((filter) => filter.group === 'misc_filters' && filter.id === 'fractured_item' && filter.option === 'true') ?? false,
       corrupted: query.filters?.some((filter) => filter.group === 'misc_filters' && filter.id === 'corrupted' && filter.option === 'true') ?? false,

@@ -97,9 +97,15 @@ export interface Item {
     "quality": number;
 
     /**
-     * RuneSockets counts the "S" entries of the Sockets line.
+     * RuneSockets counts the "S" entries of the Sockets line, not jewel sockets.
      */
     "runeSockets": number;
+
+    /**
+     * ExtraSockets is set when those are more than the item normally takes
+     * (an exceptional drop, a corruption): the search then asks for them.
+     */
+    "extraSockets": boolean;
 
     /**
      * A gem's level and support sockets ("Sockets: G G"); zero on other items.

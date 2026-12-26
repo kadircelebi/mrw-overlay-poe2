@@ -282,3 +282,9 @@ export function searchesRequirement(item: Item): boolean {
   if (item.requiredLevel <= 0 || low(item.rarity) === 'gem') return false
   return low(item.rarity) === 'unique' || (!isCraftBase(item) && item.requiredLevel < 50)
 }
+
+// Rune sockets past what the item normally takes (an exceptional drop, a
+// corruption) are part of its price; the usual number says nothing.
+export function searchesSockets(item: Pick<Item, 'runeSockets' | 'extraSockets' | 'exceptional'>): boolean {
+  return item.runeSockets > 0 && (item.extraSockets || item.exceptional)
+}
