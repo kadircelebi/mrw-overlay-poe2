@@ -218,6 +218,17 @@ func (m *Manager) SetMain(group, active int) (*View, error) {
 // Compare shows what an item (the game's Ctrl+C text, in English) would
 // change, in every slot of the build it fits.
 func (m *Manager) Compare(item string) (*Comparison, error) {
+	return m.compare(item, false)
+}
+
+// CompareCraft works out an item written out by the craft window: at the
+// quality it says, and with the base's own implicits when its text has none (a
+// base picked by hand).
+func (m *Manager) CompareCraft(item string) (*Comparison, error) {
+	return m.compare(item, true)
+}
+
+func (m *Manager) compare(item string, craft bool) (*Comparison, error) {
 	item = cleanItem(item)
 	if item == "" {
 		return nil, ErrNoItem
@@ -228,7 +239,7 @@ func (m *Manager) Compare(item string) (*Comparison, error) {
 		return nil, ErrNoBuild
 	}
 	var c Comparison
-	if err := m.requestLocked(true, map[string]any{"op": "compare", "item": item}, &c); err != nil {
+	if err := m.requestLocked(true, map[string]any{"op": "compare", "item": item, "craft": craft}, &c); err != nil {
 		return nil, err
 	}
 	return &c, nil

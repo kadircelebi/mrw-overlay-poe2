@@ -164,6 +164,9 @@ type Comparison struct {
 	Ms    int              `json:"ms"`
 	Item  ItemInfo         `json:"item"`
 	Slots []SlotComparison `json:"slots"`
+	// Assumed are the base's implicit lines added to an item that came without
+	// them (CompareCraft), at the middle of their ranges.
+	Assumed []string `json:"assumed,omitempty"`
 }
 
 // GemSpec is a gem typed by the player for a new skill group.

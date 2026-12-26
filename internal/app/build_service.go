@@ -116,6 +116,15 @@ func (s *AppService) CompareWithBuild(item string) (*BuildComparison, error) {
 	return &BuildComparison{Comparison: c, Translated: translated}, nil
 }
 
+// CompareCraftWithBuild shows what the item in the craft window would change.
+func (s *AppService) CompareCraftWithBuild(item string) (*BuildComparison, error) {
+	c, err := s.builds.CompareCraft(item)
+	if err != nil {
+		return nil, buildError(err)
+	}
+	return &BuildComparison{Comparison: c}, nil
+}
+
 // CompareListingWithBuild shows what a trade listing would change: the
 // listing is written out as the game copies an item. Path of Building reads
 // English only, so a listing from another language's trade site is refused.

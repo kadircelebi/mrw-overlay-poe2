@@ -48,6 +48,12 @@ export interface Comparison {
     "ms": number;
     "item": ItemInfo;
     "slots": SlotComparison[] | null;
+
+    /**
+     * Assumed are the base's implicit lines added to an item that came without
+     * them (CompareCraft), at the middle of their ranges.
+     */
+    "assumed"?: string[] | null;
 }
 
 /**

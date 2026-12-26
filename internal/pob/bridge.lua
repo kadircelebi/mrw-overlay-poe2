@@ -353,14 +353,61 @@ local function setHasWeapons(tab, set)
 	return false
 end
 
+-- The level a base's own skill has on an item of this level: the highest one
+-- whose requirement the item level meets, as items in the game show.
+local function grantedLevel(name, ilvl)
+	local best
+	for _, gem in pairs(build.data.gems) do
+		local effect = gem.name == name and gem.grantedEffect
+		for level, l in ipairs(effect and effect.levels or {}) do
+			if level <= (gem.naturalMaxLevel or 20) and (l.levelRequirement or 0) <= ilvl and level > (best or 0) then best = level end
+		end
+	end
+	return best
+end
+
+-- An item written out by the craft window says nothing of its base's
+-- implicits. Its text with them, each number at the middle of its range, and
+-- the lines added; nil when the base has none or the item brought its own.
+local function withImplicits(item, raw)
+	local base = item.base and item.base.implicit
+	if not base or #item.implicitModLines > 0 then return end
+	local added, marked = {}, {}
+	for line in base:gmatch("[^\n]+") do
+		local skill = line:match("^Grants Skill: Level %(%d+%-%d+%) (.+)$")
+		local level = skill and grantedLevel(skill, item.itemLevel or 1)
+		if level then line = "Grants Skill: Level " .. level .. " " .. skill end
+		line = line:gsub("%((%-?[%d%.]+)%-(%-?[%d%.]+)%)", function(a, b)
+			local mid = (tonumber(a) + tonumber(b)) / 2
+			return (a .. b):find(".", 1, true) and string.format("%.2f", mid):gsub("%.?0+$", "") or tostring(math.floor(mid + 0.5))
+		end)
+		added[#added + 1] = line
+		marked[#marked + 1] = line:match("^Grants Skill:") and line or line .. " (implicit)"
+	end
+	local head, tail = (raw .. "\n"):match("^(.-Item Level: %d+\n%-%-%-%-%-%-%-%-\n)(.*)$")
+	if not head then return end
+	return head .. table.concat(marked, "\n") .. "\n--------\n" .. tail, added
+end
+
 function ops.compare(req)
 	if not state.loaded then error("Load a build first", 0) end
 	local t0 = os.clock()
 	local tab = build.itemsTab
 	tab.displayItem = nil
-	tab:CreateDisplayItemFromRaw(req.item, true) -- what Ctrl+V does in PoB's Items tab
+	-- What Ctrl+V does in PoB's Items tab, which also takes the quality of an
+	-- item copied from the game to 20%; the craft window's has the one it says.
+	tab:CreateDisplayItemFromRaw(req.item, not req.craft)
 	local item = tab.displayItem
 	if not item then error("PoB did not recognise this item (unknown base type)", 0) end
+	local assumed
+	if req.craft then
+		local raw, added = withImplicits(item, req.item)
+		if raw then
+			tab.displayItem = nil
+			tab:CreateDisplayItemFromRaw(raw, false)
+			item, assumed = tab.displayItem, added
+		end
+	end
 	local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
 	local slots = {}
 	if item.base.flask or item.base.charm then
@@ -418,7 +465,7 @@ function ops.compare(req)
 		for _, s in ipairs(slots) do s.set = nil end
 	end
 	tab:SetDisplayItem(nil)
-	return { ms = math.floor((os.clock() - t0) * 1000), item = itemInfo(item), slots = slots }
+	return { ms = math.floor((os.clock() - t0) * 1000), item = itemInfo(item), slots = slots, assumed = assumed }
 end
 
 -- Put a pasted item into a slot of the build, as equipping it in PoB's Items tab does.

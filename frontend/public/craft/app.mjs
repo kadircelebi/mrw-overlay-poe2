@@ -9,7 +9,8 @@ import { catalystRules, catalystBoost, augmentedMod, catalystFromCopy, catalystT
 import { infuserRules, maxQuality, qualityOrb, infuserBeyond, currentQuality, corruptChance } from './infuser.mjs';
 import { omenDefinitions, relevantOmens, omenEffects, filterOmenRows, orbOmenReason, applyOrbOmens } from './omens.mjs';
 import { t, setLang, locale, num, variantName, currentLang } from './i18n.mjs';
-import { pageFor, importItem, runesFor, runeStatLines } from './import.mjs';
+import { pageFor, importItem, runesFor, runeStatLines, implicitLines } from './import.mjs';
+import { buildPanel } from './build.mjs';
 import { conversionRunes, applyConversion } from './convert.mjs';
 import { baseStats, requirementLine } from './stats.mjs';
 import { lineKey, targetOf, hasTarget, targetReason, fastRunner, stats, histogram } from './simulate.mjs';
@@ -409,6 +410,7 @@ ${t('mod.retired')}` : '');
     $('history').append(li);
   }
   if (!visibleHistory.length) $('history').append(element('li', t('history.empty')));
+  impact.refresh();
 }
 
 // The cost as it reads, for the craft and for a shared one: the total, then
@@ -1386,7 +1388,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape' && he
 document.addEventListener('keydown', event => { if (event.key === 'F11') { event.preventDefault(); parent.postMessage({ type: 'craft-size' }, location.origin); } });
 $('item-card').addEventListener('click', event => {
   const action = heldAction();
-  if (!action || event.target.closest('button, input, select, label')) return;
+  if (!action || event.target.closest('button, input, select, label, .build-impact')) return;
   if (!action.ok) { status(action.reason, 'error'); return; }
   if (action.forge) {
     if (!picking) startPick(); else markClicked(event.target.closest('.item-mod'), action.forge);
@@ -1413,6 +1415,7 @@ async function importCopied(copied) {
     if (baseList(where.page).some(b => b.name === copied.baseType)) next.baseName = copied.baseType;
     const found = runesFor(copied.raw, where.page, runes);
     next.runeStats = runeStatLines(copied.raw, runes);
+    next.implicits = implicitLines(copied.raw);
     const socketLine = /^Sockets: (.+)$/m.exec(copied.raw);
     const sockets = Math.min(maxSockets(where.page), Math.max(found.length, socketLine ? socketLine[1].trim().split(/\s+/).length : 0));
     Object.assign(next, withRunes({ ...next, sockets }, [...found, ...Array(Math.max(0, sockets - found.length)).fill('')].slice(0, sockets)));
@@ -1650,6 +1653,12 @@ function server(call, ...args) {
     parent.postMessage({ type: 'craft-server', id, call, args }, location.origin);
   });
 }
+// The item as the game would copy it, for the app.
+const itemText = options => craftText({ ...item, quality: qualityOf(item), sockets: socketsOf(item) }, classOf(item.base)?.itemClass, currentBase(), options);
+const impact = buildPanel({
+  host: $('build-impact'), ask: text => server('build', text), paused: () => Boolean(simBusy),
+  item: () => { if (item.reveal) throw new Error(t('err.pendingReveal')); return itemText({ full: true }); },
+});
 async function askGame() {
   try {
     const version = await server('game');
@@ -1871,7 +1880,7 @@ const parentOrigin = location.origin;
 $('price-check').onclick = () => {
   try {
     $('price-check').disabled = true;
-    parent.postMessage({type:'craft-price',raw:craftText({ ...item, quality: qualityOf(item), sockets: socketsOf(item) }, classOf(item.base)?.itemClass, currentBase())},parentOrigin);
+    parent.postMessage({type:'craft-price',raw:itemText()},parentOrigin);
   } catch (error) { status(error.message,'error'); renderItem(); }
 };
 window.addEventListener('message',event => {
@@ -1901,6 +1910,8 @@ window.addEventListener('message',event => {
     status(t('lib.saveFailed', event.data.error), 'error');
   } else if (event.data?.type === 'craft-server' && !event.data.call) {
     answers.get(event.data.id)?.(event.data);
+  } else if (event.data?.type === 'craft-build') {
+    impact.status(event.data);
   } else if (event.data?.type === 'craft-result') {
     status(event.data.error || event.data.message || t('market.sent'),event.data.error ? 'error' : 'success');
     renderItem();

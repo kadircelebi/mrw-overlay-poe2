@@ -8,6 +8,8 @@
   import { themePayload, onThemeChange } from './lib/uiTheme'
   import { keepPage } from './lib/pageKeep'
   import TradeResults from './lib/TradeResults.svelte'
+  import { build, followBuildStatus } from './lib/buildStatus.svelte'
+  import { impactTexts } from './lib/buildFormat'
   import type { Item } from '../bindings/poe2filter/internal/overlay/models'
   import type { EvaluateRequest, Evaluation } from '../bindings/poe2filter/internal/trade/models'
   import type { Meta, Query } from '../bindings/poe2filter/internal/publiccraft/models'
@@ -66,6 +68,18 @@
   }
   $effect(sendLang)
 
+  // "Effect on the build" on the craft's item card, there while a build is
+  // loaded (Alt+B). A status without a change is not worth a message.
+  followBuildStatus()
+  const buildWord = $derived(JSON.stringify({ type: 'craft-build', has: !!build.status?.hasBuild, rev: build.status?.rev ?? 0,
+    labels: { impact: t('build.impact'), computing: t('build.computing'), details: t('build.details'), minion: t('build.minion') } }))
+  const sendBuild = () => send(JSON.parse(buildWord))
+  $effect(() => { if (buildWord) sendBuild() })
+  async function buildEffect(text: string) {
+    const c = (await AppService.CompareCraftWithBuild(text))?.comparison
+    return c ? impactTexts(c, text) : null
+  }
+
   // The craft page keeps its item itself; its undo steps, and the price
   // panel, go from this page to the one made in its place.
   type CraftPage = { craftKeep?: () => { busy: boolean; undo: unknown[] } }
@@ -80,6 +94,7 @@
     switch (call) {
       case 'account': return AppService.CraftAccount()
       case 'game': return AppService.GameVersion()
+      case 'build': return buildEffect(String(a))
       case 'connect': return AppService.ShowSettings('account')
       case 'search': return AppService.SharedCrafts(a as Query)
       case 'open': return AppService.OpenSharedCraft(String(a))
@@ -139,7 +154,7 @@
         catch (e) { send({ type: 'craft-server', id, error: cleanError(e) }) }
         return
       }
-      if (event.data?.type === 'craft-ready') { frameReady = true; sendLang(); sendTheme(); sendUndo(); sendImport(); void sendIcons(); await refreshPrices(); return }
+      if (event.data?.type === 'craft-ready') { frameReady = true; sendLang(); sendTheme(); sendBuild(); sendUndo(); sendImport(); void sendIcons(); await refreshPrices(); return }
       if (event.data?.type !== 'craft-price' || typeof event.data.raw !== 'string' || searching) return
       searching = true; error = ''
       try {

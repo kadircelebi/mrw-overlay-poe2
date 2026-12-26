@@ -1289,6 +1289,8 @@ export const en: Record<string, string> = {
   'build.equipped': "{0} → {1}: equipped; the build is kept with it.",
   'build.unmet': "Requirement not met: {0}",
   'build.unsupported': "Not counted, Path of Building does not read it: {0}",
+  'build.assumed': "The base's implicit is counted at its middle roll: {0}",
+  'build.moved': "Counted with the runes and anoint of the item you wear now: {0}",
   'build.translated': "The item was read in English first.",
   'build.damage': "Damage",
   'build.minion': "Minion",

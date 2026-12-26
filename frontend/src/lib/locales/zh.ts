@@ -1238,6 +1238,8 @@ export const zh: Record<string, string> = {
   'build.equipped': "{0} → {1}：已裝備；Build 已以此狀態保存。",
   'build.unmet': "未滿足需求：{0}",
   'build.unsupported': "未計入，Path of Building 無法讀取：{0}",
+  'build.assumed': "基底固有詞綴以中間數值計算：{0}",
+  'build.moved': "已計入目前裝備的符文與塗油：{0}",
   'build.translated': "物品已先轉為英文讀取。",
   'build.damage': "傷害",
   'build.minion': "召喚物",

@@ -210,6 +210,13 @@ export function CommunityLinks(): $CancellablePromise<string[] | null> {
 }
 
 /**
+ * CompareCraftWithBuild shows what the item in the craft window would change.
+ */
+export function CompareCraftWithBuild(item: string): $CancellablePromise<$models.BuildComparison | null> {
+    return $Call.ByID(3801203778, item);
+}
+
+/**
  * CompareListingWithBuild shows what a trade listing would change: the
  * listing is written out as the game copies an item. Path of Building reads
  * English only, so a listing from another language's trade site is refused.

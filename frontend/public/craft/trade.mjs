@@ -7,7 +7,10 @@ import { augmentedMod } from './catalyst.mjs';
 // names that base and prints the numbers the base would show (quality,
 // defences, weapon damage); without one it names the class in place of a
 // base and the market searches the class.
-export function craftText(item, itemClass = 'Gloves', base = null) {
+//
+// full: also what the price check leaves out, for the build comparison: the
+// ordinary runes' stats and the implicits a copied item brought along.
+export function craftText(item, itemClass = 'Gloves', base = null, { full = false } = {}) {
   if (item.reveal) throw new Error(t('err.pendingRevealPrice'));
   if (!['Normal','Magic','Rare'].includes(item.rarity)) throw new Error(t('err.badRarity'));
   const lines = [`Item Class: ${itemClass}`,`Rarity: ${item.rarity}`];
@@ -18,6 +21,8 @@ export function craftText(item, itemClass = 'Gloves', base = null) {
   if (item.sockets) lines.push(`Sockets: ${Array(item.sockets).fill('S').join(' ')}`,'--------');
   lines.push(`Item Level: ${item.ilvl}`,'--------');
   if (item.enchant) lines.push(`${rolledText(item.enchant)} (enchant)`,'--------');
+  if (full && item.runeStats?.length) lines.push(...item.runeStats.map(l => `${l} (rune)`),'--------');
+  if (full && item.implicits?.length) lines.push(...item.implicits.map(l => /^Grants Skill:/.test(l) ? l : `${l} (implicit)`),'--------');
   for (const {mod} of sortedMods(item)) {
     // An unrevealed Desecrated modifier has no stat to search for yet.
     if (mod.unrevealed) continue;

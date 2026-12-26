@@ -1,7 +1,7 @@
 // Path of Building's numbers as the build windows show them (Alt+B, and the
 // "Effect on the build" button on item cards).
-import type { ItemInfo, StatChange } from '../../bindings/poe2filter/internal/pob/models'
-import { locale } from './i18n.svelte'
+import type { Comparison, ItemInfo, StatChange } from '../../bindings/poe2filter/internal/pob/models'
+import { locale, t } from './i18n.svelte'
 
 /** A value in Path of Building's own format ("d", ".1f", "d%%"…); pc: a fraction shown as a percentage. */
 export function fmtNum(v: number | null | undefined, fmt = 'd', pc = false, signed = false): string {
@@ -45,6 +45,38 @@ export function unmetOf(item: ItemInfo | undefined): string[] {
     [q.level, have.level, 'Level'], [q.str, have.str, 'Str'], [q.dex, have.dex, 'Dex'], [q.int, have.int, 'Int'],
   ]
   return pairs.filter(([need, got]) => need && got != null && got < need).map(([need, , label]) => `${label} ${need}`)
+}
+
+/** A comparison of the item text in finished texts, for the craft page: it draws them and knows nothing of builds. */
+export function impactTexts(c: Comparison, text: string) {
+  const rows = (list: StatChange[] | null | undefined) => (list ?? []).map((r) => ({
+    name: r.label,
+    values: `${fmtNum(r.before, r.fmt, r.pc)} → ${fmtNum(r.after, r.fmt, r.pc)}`,
+    diff: fmtNum(r.diff, r.fmt, r.pc, true) + (r.pct != null ? ` · ${pctText(r.pct)}` : ''),
+    good: r.good,
+  }))
+  const unmet = unmetOf(c.item)
+  const unsupported = (c.item.lines ?? []).filter((l) => l.unsupported).map((l) => l.text)
+  // Path of Building puts the runes and the anoint of the item worn now on one that has none.
+  const moved = (c.item.lines ?? []).filter((l) => (l.kind === 'rune' || l.kind === 'enchant') && !text.includes(`(${l.kind})`) && !l.text.startsWith('Bonded:')).map((l) => l.text)
+  const notes: { text: string; warn?: boolean }[] = []
+  if (!c.slots?.length) notes.push({ text: t('build.noSlot') })
+  if (unmet.length) notes.push({ text: t('build.unmet', unmet.join(', ')), warn: true })
+  if (unsupported.length) notes.push({ text: t('build.unsupported', unsupported.join(' · ')), warn: true })
+  if (c.assumed?.length) notes.push({ text: t('build.assumed', c.assumed.join(' · ')) })
+  if (moved.length) notes.push({ text: t('build.moved', moved.join(' · ')) })
+  notes.push({ text: `Path of Building · ${t('build.ms', c.ms)}` })
+  return {
+    slots: (c.slots ?? []).map((s) => ({
+      label: s.otherSet ? t('build.otherSet', s.label) : s.label,
+      replacing: s.replacing ? t('build.replacing', s.replacing.name ?? '') : t('build.emptySlot'),
+      chips: chipsFor(s.diff.player ?? [], t('build.damage')),
+      none: s.diff.player?.length ? t('build.small') : t('build.none'),
+      rows: rows(s.diff.player),
+      minion: rows(s.diff.minion),
+    })),
+    notes,
+  }
 }
 
 /** Item classes Path of Building cannot put into a build (no button for them). */

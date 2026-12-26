@@ -115,6 +115,22 @@ export function runeStatLines(raw, runes) {
     .map(l => l.replace(/\s*\(rune\)$/i, '')).filter(l => !craft.has(l));
 }
 
+/** The implicits of a copied item at their rolls, the skill its base grants among them. */
+export function implicitLines(raw) {
+  const found = [];
+  let block = '';
+  for (const line of String(raw).split(/\r?\n/).map(l => l.trim())) {
+    const m = header.exec(line);
+    if (m) { block = m[2]; continue; }
+    if (!line || line.startsWith('---')) { block = ''; continue; }
+    // A modifier can grant a skill too; the base's own stands outside of any.
+    if (block === 'Implicit' || (!block && /\(implicit\)$|^Grants Skill: /i.test(line))) {
+      found.push(line.replace(note, '').replace(unscalable, '').replace(range, ''));
+    }
+  }
+  return found;
+}
+
 /** The craft runes in a copied item's sockets, by their line ("Can roll Marksman modifiers (rune)"). */
 export function runesFor(raw, page, runes) {
   const lines = String(raw).split(/\r?\n/).map(l => l.trim().replace(/\s*\(rune\)$/i, ''));

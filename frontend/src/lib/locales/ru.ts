@@ -1296,6 +1296,8 @@ export const ru: Record<string, string> = {
   'build.equipped': "{0} → {1}: надето; билд сохранён с ним.",
   'build.unmet': "Требование не выполнено: {0}",
   'build.unsupported': "Не учтено, Path of Building это не читает: {0}",
+  'build.assumed': "Собственный мод базы учтён со средним значением: {0}",
+  'build.moved': "Учтены Rune и помазание предмета, который надет сейчас: {0}",
   'build.translated': "Предмет сначала прочитан на английском.",
   'build.damage': "Урон",
   'build.minion': "Миньон",

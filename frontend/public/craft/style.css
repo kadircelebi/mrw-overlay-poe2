@@ -385,3 +385,30 @@ a { color: var(--gold); white-space: nowrap; }
 .pick-banner .pick-cancel { min-height: 0; padding: 0 .45rem; line-height: 1.4; }
 .item-card.picking .item-mod.may-mark:hover { box-shadow: inset 0 0 0 1px var(--gold), inset 3px 0 var(--gold); background: oklch(70% .12 85 / .28); }
 .item-card.picking .item-mod.kept { cursor: not-allowed; }
+
+/* "Effect on the build" at the foot of the item card (build.mjs) */
+.build-impact { border-top: 1px solid var(--line); text-align: left; font-size: .82rem; }
+.build-impact .bi-toggle { display: block; width: 100%; border: 0; border-radius: 0; background: transparent; color: var(--gold); font-size: .82rem; }
+.build-impact .bi-toggle::after { content: '▾'; margin-left: .4rem; color: var(--muted); }
+.build-impact .bi-toggle[aria-expanded='true']::after { content: '▴'; }
+.bi-panel { padding: .2rem var(--space-sm) var(--space-sm); background: var(--surface); border-top: 1px solid var(--line); user-select: text; }
+.bi-panel.stale > * { opacity: .55; }
+.bi-slot { padding: .35rem 0; }
+.bi-slot + .bi-slot { border-top: 1px solid var(--line); }
+.bi-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.bi-label { font-weight: 700; }
+.bi-chips { display: flex; flex-wrap: wrap; gap: .25rem; }
+.bi-chip { padding: 0 .45rem; border: 1px solid var(--steel); border-radius: 9px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bi-chip.good { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.bi-chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.bi-chip.flat { color: var(--muted); }
+.bi-panel .bi-link { margin-left: auto; min-height: 0; padding: .1rem .2rem; border: 0; background: none; color: var(--gold); font-size: .78rem; }
+.bi-replacing { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.bi-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name diff' 'ba ba'; column-gap: .5rem; padding: .2rem .1rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.bi-name { grid-area: name; overflow-wrap: anywhere; }
+.bi-ba { grid-area: ba; color: var(--muted); font-size: .74rem; }
+.bi-diff { grid-area: diff; text-align: right; }
+.bi-diff.good { color: var(--ok); }
+.bi-diff.bad { color: var(--bad); }
+.bi-note, .bi-warn { margin-top: .35rem; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.bi-warn { color: var(--warn, #c9a04a); }

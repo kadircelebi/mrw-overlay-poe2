@@ -1251,6 +1251,8 @@ export const tr: Record<string, string> = {
   'build.equipped': "{0} → {1}: takıldı; build bu hâliyle saklandı.",
   'build.unmet': "Gereksinim karşılanmıyor: {0}",
   'build.unsupported': "Hesaba katılmadı, Path of Building okumuyor: {0}",
+  'build.assumed': "Tabanın implicit'i orta roll ile sayıldı: {0}",
+  'build.moved': "Şu an giydiğin eşyanın rune'ları ve anoint'iyle sayıldı: {0}",
   'build.translated': "Eşya önce İngilizceye çevrildi.",
   'build.damage': "Hasar",
   'build.minion': "Minion",
