@@ -20,6 +20,10 @@ const increasedDefence = {
 };
 const elements = ['Fire', 'Cold', 'Lightning', 'Chaos'];
 
+/** A weapon base's own damage by element: some deal a part of it as an
+ * element, or some more on top (bases.json, "damage"). */
+export const baseDamage = base => base.damage || { Physical: base.phys };
+
 // The item's own modifiers plus what its ordinary runes add
 // ("20% increased Armour, Evasion and Energy Shield", kept from a copied item).
 function lines(item) {
@@ -29,10 +33,14 @@ function lines(item) {
 
 export function baseStats(base, item) {
   if (!base) return null;
-  const quality = 1 + (item.quality || 0) / 100;
+  // Whole percentages multiplied before the one division: 1.17 × 1.2 loses the
+  // half a number like 325.5 is rounded up by.
+  const scaled = (value, inc) => Math.round(value * (100 + inc) * (100 + (item.quality || 0)) / 10000);
   const flat = { ar: 0, ev: 0, es: 0 }, inc = { ar: 0, ev: 0, es: 0 };
   let blockInc = 0, physInc = 0, speedInc = 0, critFlat = 0;
+  const damage = base.phys ? baseDamage(base) : {}, physical = damage.Physical || [0, 0];
   const physAdd = [0, 0], added = {};
+  for (const kind of elements) if (damage[kind]) added[kind] = [...damage[kind]];
   for (const line of lines(item)) {
     let m;
     for (const [re, keys] of flatDefence) if ((m = re.exec(line))) for (const k of keys) flat[k] += Number(m[1]);
@@ -54,14 +62,14 @@ export function baseStats(base, item) {
   }
   const out = { quality: item.quality || 0, req: base.req || {} };
   for (const k of ['ar', 'ev', 'es']) {
-    if (base[k]) out[k] = Math.round((base[k] + flat[k]) * (1 + inc[k] / 100) * quality);
+    if (base[k]) out[k] = scaled(base[k] + flat[k], inc[k]);
   }
   if (base.block) out.block = Math.round(base.block * (1 + blockInc / 100));
   if (base.phys) {
-    // Weapon quality is assumed to work like armour quality (a multiplier on
-    // physical damage); not yet checked against an item copied in game.
-    const scale = (1 + physInc / 100) * quality;
-    out.phys = [Math.round((base.phys[0] + physAdd[0]) * scale), Math.round((base.phys[1] + physAdd[1]) * scale)];
+    // Quality multiplies physical damage alone, as armour quality does: an
+    // Infernal Crossbow (18-106 and 10-57 Fire) with 38 to 50 Physical, 269 to
+    // 400 Fire and 20% quality shows 67-187 and 279-457 Fire in game.
+    out.phys = [scaled(physical[0] + physAdd[0], physInc), scaled(physical[1] + physAdd[1], physInc)];
     out.elemental = Object.entries(added).map(([kind, [min, max]]) => ({ kind, min, max }));
     out.aps = Math.round(base.aps * (1 + speedInc / 100) * 100) / 100;
     out.crit = Math.round((base.crit + critFlat) * 100) / 100;
@@ -84,7 +92,7 @@ export function propertyLines(stats) {
   if (stats.ev) lines.push(`Evasion Rating: ${stats.ev}`);
   if (stats.es) lines.push(`Energy Shield: ${stats.es}`);
   if (stats.phys) {
-    lines.push(`Physical Damage: ${stats.phys[0]}-${stats.phys[1]}`);
+    if (stats.phys[1]) lines.push(`Physical Damage: ${stats.phys[0]}-${stats.phys[1]}`);
     for (const e of stats.elemental) lines.push(`${e.kind} Damage: ${e.min}-${e.max}`);
     lines.push(`Critical Hit Chance: ${stats.crit.toFixed(2)}%`, `Attacks per Second: ${stats.aps.toFixed(2)}`);
   }

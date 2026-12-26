@@ -11,7 +11,7 @@ import { importItem, runesFor, runeStatLines } from '../public/craft/import.mjs'
 import { baseStats } from '../public/craft/stats.mjs';
 
 const json = async name => JSON.parse(await readFile(new URL('../public/craft/data/' + name, import.meta.url)));
-const rules = await json('craft-rules.json'), special = await json('special-currencies.json'), classes = await json('classes.json');
+const rules = await json('craft-rules.json'), special = await json('special-currencies.json'), classes = await json('classes.json'), { pages: bases } = await json('bases.json');
 setCraftRules(rules);
 const conversions = rules.conversions, runes = conversionRunes(conversions);
 const { 'passion-of-aldur': passion, 'breath-of-aldur': breath, 'ire-of-aldur': ire, 'betrayal-of-aldur': betrayal } = runes;
@@ -72,8 +72,10 @@ test('added elemental damage of a weapon is always in the table', () => {
 test('no rune touches a Physical modifier or the physical damage of the weapon', () => {
   const lowest = mod => [...mod.text.matchAll(/\((-?\d+(?:\.\d+)?)[—–]/g)].map(m => Number(m[1]));
   let seen = 0;
-  for (const data of Object.values(pages)) {
-    const base = (data.bases || []).find(b => b.phys);
+  for (const [page, data] of Object.entries(pages)) {
+    // Sceptres, staves and wands have no damage of their own.
+    const base = bases[page].find(b => b.damage) || bases[page].find(b => b.phys);
+    assert.ok(base || ['Sceptres', 'Staves', 'Wands'].includes(page), page);
     for (const mod of data.mods.filter(m => /Physical/.test(m.text))) for (const rune of Object.values(runes)) {
       const before = rare([{ ...mod, values: lowest(mod) }]), { item, count: changed } = convert(before, rune, { data });
       assert.equal(changed, 0, `${data.page}: ${rune.name} ${mod.text}`);

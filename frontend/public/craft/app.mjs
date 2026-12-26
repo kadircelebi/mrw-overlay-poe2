@@ -12,7 +12,7 @@ import { t, setLang, locale, num, variantName, currentLang } from './i18n.mjs';
 import { pageFor, importItem, runesFor, runeStatLines, implicitLines } from './import.mjs';
 import { buildPanel } from './build.mjs';
 import { conversionRunes, applyConversion } from './convert.mjs';
-import { baseStats, requirementLine } from './stats.mjs';
+import { baseStats, baseDamage, requirementLine } from './stats.mjs';
 import { lineKey, targetOf, hasTarget, targetReason, fastRunner, stats, histogram } from './simulate.mjs';
 import { corrupt, corruptReason, corruptOutcomes, isLocked } from './corrupt.mjs';
 import { parseLibrary, entryFor, sameCraft, addEntry, keepCraft, removeEntry } from './library.mjs';
@@ -442,8 +442,8 @@ function renderProps(state, props, runeLines) {
     if (stats.ev) line('Evasion Rating', stats.ev, stats.ev !== plain.ev);
     if (stats.es) line('Energy Shield', stats.es, stats.es !== plain.es);
     if (stats.phys) {
-      line('Physical Damage', `${stats.phys[0]}-${stats.phys[1]}`, stats.phys.join() !== plain.phys.join());
-      for (const e of stats.elemental) line(`${e.kind} Damage`, `${e.min}-${e.max}`, true);
+      if (stats.phys[1]) line('Physical Damage', `${stats.phys[0]}-${stats.phys[1]}`, stats.phys.join() !== plain.phys.join());
+      for (const e of stats.elemental) line(`${e.kind} Damage`, `${e.min}-${e.max}`, !plain.elemental.some(p => p.kind === e.kind && p.min === e.min && p.max === e.max));
       line('Critical Hit Chance', `${stats.crit.toFixed(2)}%`, stats.crit !== plain.crit);
       line('Attacks per Second', stats.aps.toFixed(2), stats.aps !== plain.aps);
       line('DPS', `${num(stats.dps, 1)} (P ${num(stats.pdps, 1)} · E ${num(stats.edps, 1)}${stats.cdps ? ` · C ${num(stats.cdps, 1)}` : ''})`, false, 'dps');
@@ -1093,7 +1093,7 @@ $('sockets').onchange = () => attempt(() => {
 let pickerRows = [], pickerActive = 0;
 const baseSummary = b => [
   b.ar && `AR ${b.ar}`, b.ev && `EV ${b.ev}`, b.es && `ES ${b.es}`, b.block && `Block ${b.block}%`,
-  b.phys && `${b.phys[0]}-${b.phys[1]} · ${b.aps.toFixed(2)}/s`,
+  b.phys && `${Object.entries(baseDamage(b)).map(([kind, [min, max]]) => `${min}-${max}${kind === 'Physical' ? '' : ` ${kind}`}`).join(' + ')} · ${b.aps.toFixed(2)}/s`,
 ].filter(Boolean).join(' · ');
 function highlight(text, query) {
   const span = element('b');

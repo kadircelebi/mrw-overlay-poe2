@@ -46,6 +46,52 @@ test('weapon damage, speed and crit', () => {
   assert.equal(stats.edps, 14.5);
 });
 
+// Sorrow Core, as the game shows it: 67-187 Physical and 279-457 Fire. The
+// base deals 35% of its 29-164 as Fire, which quality leaves alone.
+test('a base that deals part of its damage as an element', () => {
+  const crossbow = bases.Crossbows.find(b => b.name === 'Infernal Crossbow');
+  const item = { rarity: 'Rare', ilvl: 81, quality: 20, mods: [
+    mod('Prefix', 'Adds (34—51) to (58—86) Physical Damage', [38, 50]),
+    mod('Prefix', 'Adds (123—143) to (187—216) Fire Damage', [128, 197]),
+    mod('Prefix', 'Adds (123—143) to (187—216) Fire Damage', [141, 203]),
+  ] };
+  const stats = baseStats(crossbow, item);
+  assert.deepEqual(stats.phys, [67, 187]);
+  assert.deepEqual(stats.elemental, [{ kind: 'Fire', min: 279, max: 457 }]);
+  assert.deepEqual([stats.pdps, stats.edps, stats.dps], [190.5, 552, 742.5]);
+  assert.match(craftText(item, 'Crossbows', crossbow), /\nPhysical Damage: 67-187\nFire Damage: 279-457\n/);
+  const bare = baseStats(crossbow, { quality: 0, mods: [] });
+  assert.deepEqual([bare.phys, bare.elemental], [[18, 106], [{ kind: 'Fire', min: 10, max: 57 }]]);
+});
+
+test('a base with damage of an element on top of its physical', () => {
+  const bow = baseStats(bases.Bows.find(b => b.name === 'Fanatic Bow'), { quality: 0, mods: [] });
+  assert.deepEqual([bow.phys, bow.elemental, bow.edps], [[45, 75], [{ kind: 'Chaos', min: 28, max: 64 }], 0]);
+  assert.ok(bow.cdps > 0 && Math.abs(bow.dps - bow.pdps - bow.cdps) < 0.11);
+  const staff = baseStats(bases.Quarterstaves.find(b => b.name === 'Bolting Quarterstaff'), { quality: 20, mods: [mod('Prefix', 'Adds (1—2) to (20—30) Cold Damage', [2, 20])] });
+  assert.deepEqual(staff.elemental, [{ kind: 'Lightning', min: 1, max: 100 }, { kind: 'Cold', min: 2, max: 20 }]);
+});
+
+test('a half is rounded up, whatever the percentages', () => {
+  const stats = baseStats({ phys: [125, 250], aps: 1, crit: 5, ar: 125 }, { quality: 20, mods: [
+    mod('Prefix', '(100—130)% increased Physical Damage', [117]), mod('Prefix', '(100—130)% increased Armour', [117]),
+  ] });
+  assert.deepEqual([stats.phys, stats.ar], [[326, 651], 326]); // 325.5 and 651
+});
+
+test('the base data keeps the whole damage beside its parts', () => {
+  const weapons = Object.values(bases).flat().filter(b => b.phys), parted = weapons.filter(b => b.damage);
+  assert.equal(parted.length, 27);
+  for (const b of parted) {
+    const sum = i => Object.values(b.damage).reduce((s, d) => s + d[i], 0);
+    // Rounding down can lose one of a split base; the others deal more than "phys".
+    if (b.damage.Physical[1] === b.phys[1]) assert.ok(sum(1) > b.phys[1], b.name);
+    else assert.ok([0, 1].includes(b.phys[1] - sum(1)) && [0, 1].includes(b.phys[0] - sum(0)), b.name);
+  }
+  const plain = weapons.find(b => !b.damage);
+  assert.deepEqual(baseStats(plain, { quality: 0, mods: [] }).phys, plain.phys);
+});
+
 test('market text names the base and prints its numbers', () => {
   const text = craftText({ rarity: 'Rare', ilvl: 82, quality: 20, mods: [mod('Prefix', '+(48—60) to maximum Energy Shield', [60])] }, 'Gloves', sirenscale);
   assert.match(text, /Theoretical Craft\nSirenscale Gloves\n/);
