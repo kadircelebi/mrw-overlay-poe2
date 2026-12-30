@@ -6,6 +6,7 @@ export type {
     ChatCommand,
     CurrencyEntry,
     CurrencyQuote,
+    CurrencyTrend,
     FilterGroup,
     FilterInput,
     Item,

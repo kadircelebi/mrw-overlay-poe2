@@ -739,6 +739,8 @@ export const ru: Record<string, string> = {
   'ov.cc.divEach': 'div за шт.',
   'ov.cc.source': 'Прайс-лист · {0} · {1}',
   'ov.cc.sourceTitle': 'Прайс-лист, который использует фильтр',
+  'ov.cc.trendWas': '7 дн. назад: {0}',
+  'ov.cc.trendTitle': 'Последние 7 дней по дневным ценам poe.ninja. Наведите на линию, чтобы увидеть цену за день.',
   'ov.cc.justNow': 'только что',
   'ov.ex.unpriced': 'В прайс-листе пока нет цены для этого предмета.',
   'ov.cc.ago': '{0} назад',

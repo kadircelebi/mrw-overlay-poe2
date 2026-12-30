@@ -18,6 +18,61 @@ type CurrencyQuote struct {
 	ChaosEx     float64   `json:"chaosEx"`
 	League      string    `json:"league"`
 	GeneratedAt time.Time `json:"generatedAt"`
+	// Trend is the item's last week; nil when poe.ninja does not follow it.
+	Trend *CurrencyTrend `json:"trend,omitempty"`
+}
+
+// CurrencyTrend is the price of one item over the last seven days.
+type CurrencyTrend struct {
+	// In is what Price is in: "div", or "ex" for an item worth less than a
+	// tenth of a Divine Orb.
+	In string `json:"in"`
+	// Price is the price at the start of the week, then on each of its days,
+	// today last; nil is a day without trades. The prices are poe.ninja's
+	// daily ones, so today's is not exactly ValueEx.
+	Price []*float64 `json:"price"`
+}
+
+// trendLeastDivine is the price from which a week is told in Divine Orbs.
+const trendLeastDivine = 0.1
+
+// currencyTrend returns the week of the item worth valueEx. The snapshot has
+// it in Divine Orbs; a cheap item's is turned into Exalted Orbs at each day's
+// rate, and so is the Divine Orb's own.
+func currencyTrend(snap *prices.Snapshot, name string, valueEx, divineEx float64) *CurrencyTrend {
+	name = strings.ToLower(name)
+	week := snap.Trends[name]
+	if name == "exalted orb" || name != "divine orb" && divineEx > 0 && valueEx/divineEx >= trendLeastDivine {
+		if len(week) == 0 {
+			return nil
+		}
+		return &CurrencyTrend{In: "div", Price: week}
+	}
+	exalted := snap.Trends["exalted orb"]
+	if len(exalted) == 0 || name != "divine orb" && len(week) != len(exalted) {
+		return nil
+	}
+	out := &CurrencyTrend{In: "ex", Price: make([]*float64, len(exalted))}
+	days := 0
+	for i, rate := range exalted {
+		if rate == nil || *rate <= 0 {
+			continue
+		}
+		div := 1.0
+		if name != "divine orb" {
+			if week[i] == nil {
+				continue
+			}
+			div = *week[i]
+		}
+		v := div / *rate
+		out.Price[i] = &v
+		days++
+	}
+	if days < 2 {
+		return nil
+	}
+	return out
 }
 
 // MarkPriced treats a normal item the price list knows like the exchange's
@@ -54,6 +109,7 @@ func QuoteCurrency(snap *prices.Snapshot, name string) CurrencyQuote {
 	for _, c := range snap.Currency {
 		if strings.EqualFold(c.Name, name) && c.ValueEx > 0 {
 			q.Found, q.Name, q.Category, q.ValueEx = true, c.Name, c.Category, c.ValueEx
+			q.Trend = currencyTrend(snap, c.Name, q.ValueEx, q.DivineEx)
 			return q
 		}
 	}
@@ -67,6 +123,7 @@ func QuoteCurrency(snap *prices.Snapshot, name string) CurrencyQuote {
 	}
 	if q.Found {
 		q.Category = "Currency"
+		q.Trend = currencyTrend(snap, name, q.ValueEx, q.DivineEx)
 	}
 	return q
 }

@@ -55,6 +55,29 @@ export interface CurrencyQuote {
     "chaosEx": number;
     "league": string;
     "generatedAt": string;
+
+    /**
+     * Trend is the item's last week; nil when poe.ninja does not follow it.
+     */
+    "trend"?: CurrencyTrend | null;
+}
+
+/**
+ * CurrencyTrend is the price of one item over the last seven days.
+ */
+export interface CurrencyTrend {
+    /**
+     * In is what Price is in: "div", or "ex" for an item worth less than a
+     * tenth of a Divine Orb.
+     */
+    "in": string;
+
+    /**
+     * Price is the price at the start of the week, then on each of its days,
+     * today last; nil is a day without trades. The prices are poe.ninja's
+     * daily ones, so today's is not exactly ValueEx.
+     */
+    "price": (number | null)[] | null;
 }
 
 export interface FilterGroup {

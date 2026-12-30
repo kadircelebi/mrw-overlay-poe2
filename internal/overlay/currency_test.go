@@ -27,6 +27,58 @@ func TestQuoteCurrency(t *testing.T) {
 	}
 }
 
+func TestQuoteCurrencyTrend(t *testing.T) {
+	week := func(v ...float64) []*float64 {
+		out := make([]*float64, len(v))
+		for i := range v {
+			if v[i] > 0 {
+				out[i] = &v[i]
+			}
+		}
+		return out
+	}
+	snap := &prices.Snapshot{
+		Rates: prices.Rates{DivineEx: 400, ChaosEx: 27},
+		Currency: []prices.CurrencyPrice{{Name: "Omen of Light", ValueEx: 800}, {Name: "Orb of Alchemy", ValueEx: 2},
+			{Name: "Vision Rune", ValueEx: 2}},
+		// The Exalted Orb halves against the Divine Orb; -1 is no trades.
+		Trends: map[string][]*float64{
+			"omen of light":  week(1, -1, 2),
+			"orb of alchemy": week(0.005, -1, 0.005),
+			"exalted orb":    week(0.005, 0.005, 0.0025),
+		},
+	}
+	for name, want := range map[string]struct {
+		in    string
+		price []float64
+	}{
+		"Omen of Light":  {"div", []float64{1, -1, 2}},
+		"orb of alchemy": {"ex", []float64{1, -1, 2}},
+		"Exalted Orb":    {"div", []float64{0.005, 0.005, 0.0025}},
+		"Divine Orb":     {"ex", []float64{200, 200, 400}},
+	} {
+		q := QuoteCurrency(snap, name)
+		if q.Trend == nil || q.Trend.In != want.in || len(q.Trend.Price) != len(want.price) {
+			t.Errorf("%s: %+v", name, q.Trend)
+			continue
+		}
+		for i, w := range want.price {
+			if got := q.Trend.Price[i]; (got == nil) != (w < 0) || got != nil && *got != w {
+				t.Errorf("%s day %d: got %v, want %v", name, i, got, w)
+			}
+		}
+	}
+	if q := QuoteCurrency(snap, "Vision Rune"); !q.Found || q.Trend != nil {
+		t.Errorf("an item without a week: %+v", q)
+	}
+	delete(snap.Trends, "exalted orb")
+	for _, name := range []string{"Orb of Alchemy", "Divine Orb", "Exalted Orb"} {
+		if q := QuoteCurrency(snap, name); !q.Found || q.Trend != nil {
+			t.Errorf("%s has no week without the Exalted Orb's: %+v", name, q.Trend)
+		}
+	}
+}
+
 func TestMarkPriced(t *testing.T) {
 	snap := &prices.Snapshot{Currency: []prices.CurrencyPrice{
 		{Name: "Raven's Reflection", Category: "fragments", ValueEx: 1214},

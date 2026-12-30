@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -71,7 +72,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 	go func() { defer wg.Done(); scout, scoutDiv, scoutErr = FetchScout(ctx, opt.HTTP, opt.League) }()
 	go func() {
 		defer wg.Done()
-		exchange, exRates, exFailed = FetchNinjaExchange(ctx, opt.HTTP, opt.League, NinjaExchangeTypes)
+		exchange, exRates, exFailed = FetchNinjaExchange(ctx, opt.HTTP, opt.League, append(slices.Clone(NinjaExchangeTypes), ninjaUncutGems))
 	}()
 	wg.Wait()
 
@@ -130,6 +131,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 		if added := len(snap.Currency) - before; added > 0 {
 			opt.logf("      poe.ninja exchange: %d eşya eklendi (poe2scout'ta yoktu).", added)
 		}
+		snap.Trends = exchangeTrends(exchange)
 		snap.Sources[SourceNinjaExchange] = prices.SourceStatus{OK: true, FetchedAt: now}
 	}
 	for t, err := range exFailed {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CurrencyQuote, Item } from '../../bindings/poe2filter/internal/overlay/models'
   import { listedAgo } from './overlayQuery'
+  import PriceTrend from './PriceTrend.svelte'
   import { t } from './i18n.svelte'
 
   let { item, quote }: { item: Item; quote: CurrencyQuote } = $props()
@@ -37,10 +38,13 @@
 </script>
 
 <section class="currency-card">
-  <div class="title" data-rarity={item.rarity?.toLowerCase()}>
-    <strong>{quote.name}</strong>
-    <button type="button" class="stock" class:changed={qty !== stock} disabled={qty === stock}
-      onclick={() => (qty = stock)} title={qty !== stock ? t('ov.cc.qtyReset') : ''}>{t('ov.cc.stock')} <b>{stock.toLocaleString('en-US')}</b></button>
+  <div class="title" class:followed={quote.trend} data-rarity={item.rarity?.toLowerCase()}>
+    <div class="name">
+      <strong>{quote.name}</strong>
+      <button type="button" class="stock" class:changed={qty !== stock} disabled={qty === stock}
+        onclick={() => (qty = stock)} title={qty !== stock ? t('ov.cc.qtyReset') : ''}>{t('ov.cc.stock')} <b>{stock.toLocaleString('en-US')}</b></button>
+    </div>
+    {#if quote.trend}<PriceTrend trend={quote.trend} generatedAt={quote.generatedAt} />{/if}
   </div>
   <div class="worth">
     <div class="side">
@@ -74,6 +78,9 @@
 <style>
   .currency-card { border: 1px solid var(--ui-item-line,#4a4030); background: var(--ui-item-bg,rgba(7,8,9,.88)); box-shadow: inset 0 0 32px var(--ui-shadow,#000); }
   .title { padding: 9px 12px 8px; text-align: center; border-bottom: 1px solid var(--ui-line-strong,#4a4030); background: linear-gradient(90deg, transparent, var(--ui-tint,rgba(194,151,70,.10)), transparent); }
+  /* The week sits in the upper right corner; the name stays centred. */
+  .title.followed { display: grid; grid-template-columns: 108px minmax(0,1fr) 108px; align-items: center; gap: 8px; }
+  .title.followed .name { grid-column: 2; }
   .title strong { display: block; font-family: var(--serif); letter-spacing: .04em; color:#c8c8c8; font-size: 14px; }
   .title[data-rarity='rare'] strong{color:#ebe27a}.title[data-rarity='magic'] strong{color:#8f94ff}.title[data-rarity='unique'] strong{color:#d68d45}
   .stock { display: inline-block; margin-top: 5px; padding: 1px 7px; border: 1px solid var(--ui-line,#3e3a2f); background: var(--ui-surface,#1b1c19); color: var(--muted); font: inherit; font-size: 10px; text-transform: uppercase; }

@@ -743,6 +743,8 @@ export const en: Record<string, string> = {
   'ov.cc.divEach': 'div each',
   'ov.cc.source': 'Price list · {0} · {1}',
   'ov.cc.sourceTitle': 'The price list the filter uses',
+  'ov.cc.trendWas': '7 days ago: {0}',
+  'ov.cc.trendTitle': "The last 7 days, by poe.ninja's daily prices. Point at the line for a day's price.",
   'ov.cc.justNow': 'just now',
   'ov.ex.unpriced': 'The price list has no figure for this item yet.',
   'ov.cc.ago': '{0} ago',

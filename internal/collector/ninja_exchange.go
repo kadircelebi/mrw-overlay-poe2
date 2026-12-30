@@ -27,7 +27,7 @@ const ninjaExchangeURL = "https://poe.ninja/poe2/api/economy/exchange/current/ov
 //
 // Uncut gems are left out on purpose: poe.ninja prices them per level ("Uncut
 // Skill Gem (Level 20)"), which is not a base type, and the gem sliders already
-// handle them by level.
+// handle them by level. Their trends are read (see ninjaUncutGems).
 var NinjaExchangeTypes = []string{
 	"Currency",
 	"Fragments",
@@ -43,6 +43,10 @@ var NinjaExchangeTypes = []string{
 	"Breach",
 	"Abyss",
 }
+
+// ninjaUncutGems is asked for its trends only: MergeExchangePrices leaves its
+// prices out.
+const ninjaUncutGems = "UncutGems"
 
 // errUnknownCategory marks a type poe.ninja answers with an empty list, which
 // in practice means the name is no longer one of its categories.
@@ -61,6 +65,15 @@ type ninjaExchangeResponse struct {
 		// VolumePrimaryValue is how much traded recently; zero means nobody is
 		// buying, so the price is a guess we should not hide an item over.
 		VolumePrimaryValue float64 `json:"volumePrimaryValue"`
+		// MaxVolumeCurrency is what the item traded against most, and
+		// MaxVolumeRate how many of the item one of it buys. The sparkline
+		// is in that currency, not in the core's (checked against the daily
+		// rates of 74 items, 2026-12-30).
+		MaxVolumeCurrency string  `json:"maxVolumeCurrency"`
+		MaxVolumeRate     float64 `json:"maxVolumeRate"`
+		Sparkline         struct {
+			Data []*float64 `json:"data"`
+		} `json:"sparkline"`
 	} `json:"lines"`
 }
 
@@ -70,6 +83,7 @@ type NinjaExchangePrice struct {
 	Category string
 	Value    float64
 	Unit     string // currency of Value: divine, exalted or chaos
+	Week     ninjaWeek
 }
 
 // FetchNinjaExchange returns the bulk prices of the given categories, keyed by
@@ -119,6 +133,7 @@ func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, type
 					Category: strings.ToLower(t),
 					Value:    l.PrimaryValue,
 					Unit:     resp.Core.unit(),
+					Week:     newNinjaWeek(l.MaxVolumeCurrency, l.MaxVolumeRate, l.Sparkline.Data),
 				})
 			}
 		}(t)
@@ -130,7 +145,7 @@ func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, type
 // MergeExchangePrices adds the poe.ninja prices that poe2scout does not carry.
 // poe2scout stays the primary source — it is what the thresholds were tuned
 // against — so this only ever fills holes, never overwrites a price. A price
-// in a currency the rates do not cover is left out.
+// in a currency the rates do not cover is left out, and so are uncut gems.
 func MergeExchangePrices(have []prices.CurrencyPrice, add []NinjaExchangePrice, rates prices.Rates) []prices.CurrencyPrice {
 	known := make(map[string]bool, len(have))
 	for _, c := range have {
@@ -138,7 +153,7 @@ func MergeExchangePrices(have []prices.CurrencyPrice, add []NinjaExchangePrice, 
 	}
 	for _, p := range add {
 		key := strings.ToLower(p.Name)
-		if known[key] {
+		if known[key] || p.Category == strings.ToLower(ninjaUncutGems) {
 			continue
 		}
 		ex, ok := ninjaEx(p.Value, p.Unit, rates)
