@@ -10,14 +10,23 @@
   import { followAppLanguage } from './lib/windowLang'
   import { money, relative } from './lib/format'
   import { doubtText, signedShort } from './lib/farm'
+  import { layOut, split, type Columns } from './lib/scanColumns'
 
   let view = $state<InvScanView | null>(null)
   let dpr = $state(window.devicePixelRatio || 1)
+  let winW = $state(window.innerWidth)
 
   function accept(next: InvScanView) {
     if (view && next.seq < view.seq) return
     view = next
+    resized()
+  }
+
+  // The window may be sized while hidden, when no resize is told of: looked
+  // at on each read too.
+  function resized() {
     dpr = window.devicePixelRatio || 1
+    winW = window.innerWidth
   }
 
   onMount(() => {
@@ -48,18 +57,57 @@
     stashNone: 'stashscan.none',
   }
 
+  // A list longer than the screen goes on in another column: the game gets
+  // the clicks and the wheel, so the card cannot be scrolled. It is first laid
+  // out in one column, which tells the size of a line and of a column, and
+  // then in as many as it takes, before anything is drawn.
+  const doubtsShown = 6
+  let card = $state<HTMLElement>()
+  let list = $state<HTMLElement>()
+  // What the columns were made for: another read or size makes it a new one,
+  // and the list is back in one column until measured again.
+  const shape = $derived({ view, size, winW })
+  let made = $state.raw<{ shape: object; laid: Columns } | null>(null)
+  const laid = $derived(made?.shape === shape ? made.laid : null)
+  const rows = $derived(view?.rows ?? [])
+  const columns = $derived(laid ? split(rows, laid) : [rows])
+  const rest = $derived(laid ? rows.slice(laid.shown) : [])
+  const restEx = $derived(rest.reduce((sum, row) => sum + (row.eachEx ? row.totalEx : 0), 0))
+  const gameH = $derived((view?.scale ?? 1) * 2160 / dpr)
+  const limit = $derived(Math.min(gameH * 0.8, gameH * 0.98 - (view?.top ?? 0) / dpr))
+
+  $effect(() => {
+    if (laid || !view || !card || !list || !rows.length) return
+    const table = list.getBoundingClientRect()
+    const around = card.scrollHeight - table.height
+    made = {
+      shape,
+      laid: layOut(rows.length, {
+        height: limit - around - 2,
+        width: (view.left ? winW - view.left / dpr : view.right / dpr) - winW * 0.01 - 2 * size,
+        line: table.height / rows.length,
+        column: table.width,
+        gap: 1.6 * size,
+      }),
+    }
+  })
+
   // What a stash tab's change is worth, signed.
   function signed(ex: number) {
     return (ex < 0 ? '−' : '+') + money(Math.abs(ex), view?.divineEx ?? 0)
   }
 </script>
 
+<svelte:window onresize={resized} />
+
 {#if view}
   <div
     class="card"
+    bind:this={card}
     style:right={view.left ? undefined : `calc(100vw - ${view.right / dpr}px)`}
     style:left={view.left ? `${view.left / dpr}px` : undefined}
     style:top="{view.top / dpr}px"
+    style:max-height="{limit}px"
     style:font-size="{size}px"
   >
     {#if view.message}
@@ -103,28 +151,35 @@
           {/if}
         </div>
       {/if}
-      <h2>{view.stash ? t('stashscan.title', view.stash.tab) : t('invscan.title')}</h2>
-      {#if view.rows?.length}
-        <table>
-          <tbody>
-            {#each view.rows as row (row.name)}
-              <tr class:unpriced={!row.eachEx}>
-                <td class="count">{row.count}×</td>
-                <td class="name">
-                  <span
-                    class="chip"
-                    style:background={row.bg || undefined}
-                    style:color={row.color || undefined}
-                    style:border-color={row.border || undefined}
-                  >{row.name}</span>
-                </td>
-                <td class="each">{row.eachEx ? money(row.eachEx, view.divineEx) : '?'}</td>
-                <td class="total">{row.eachEx ? money(row.totalEx, view.divineEx) : ''}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-        <p class="sum">{t('invscan.total')} <b>{money(view.totalEx, view.divineEx)}</b></p>
+      <div class="head">
+        <h2>{view.stash ? t('stashscan.title', view.stash.tab) : t('invscan.title')}</h2>
+        {#if rows.length}<p class="sum">{t('invscan.total')} <b>{money(view.totalEx, view.divineEx)}</b></p>{/if}
+      </div>
+      {#if rows.length}
+        <div class="columns" class:laid bind:this={list}>
+          {#each columns as column, i (i)}
+            <table>
+              <tbody>
+                {#each column as row (row.name)}
+                  <tr class:unpriced={!row.eachEx}>
+                    <td class="count">{row.count}×</td>
+                    <td class="name">
+                      <span
+                        class="chip"
+                        style:background={row.bg || undefined}
+                        style:color={row.color || undefined}
+                        style:border-color={row.border || undefined}
+                      >{row.name}</span>
+                    </td>
+                    <td class="each">{row.eachEx ? money(row.eachEx, view.divineEx) : '?'}</td>
+                    <td class="total">{row.eachEx ? money(row.totalEx, view.divineEx) : ''}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/each}
+        </div>
+        {#if rest.length}<p class="note rest">{t('stashscan.more', rest.length)}{#if restEx > 0}&nbsp;· {money(restEx, view.divineEx)}{/if}</p>{/if}
       {:else}
         <p class="message">{t('invscan.none')}</p>
       {/if}
@@ -132,7 +187,8 @@
         <p class="note warn">{t('stashscan.unknown', view.unsure)}</p>
       {:else if view.unsure}
         <p class="note warn">{t('invscan.unsure', view.unsure)}</p>
-        {#each view.doubts ?? [] as d (`${d.row},${d.col}`)}<p class="note warn doubt">{doubtText(d)}</p>{/each}
+        {#each (view.doubts ?? []).slice(0, doubtsShown) as d (`${d.row},${d.col}`)}<p class="note warn doubt">{doubtText(d)}</p>{/each}
+        {#if (view.doubts?.length ?? 0) > doubtsShown}<p class="note warn doubt">{t('stashscan.more', (view.doubts?.length ?? 0) - doubtsShown)}</p>{/if}
       {/if}
       {#if view.unpriced}<p class="note">{t('invscan.unpriced', view.unpriced)}</p>{/if}
       {#if view.off}<p class="note">{t('invscan.off', view.off)}</p>{/if}
@@ -143,7 +199,6 @@
 <style>
   .card {
     position: fixed;
-    max-height: 80vh;
     overflow: hidden;
     padding: 0.5em 0.8em 0.6em;
     border: 1px solid color-mix(in srgb, var(--ui-line-strong, #555042) 80%, transparent);
@@ -153,14 +208,27 @@
     line-height: 1.35;
     white-space: nowrap;
   }
-  h2 {
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5em;
     margin: 0 0 0.35em;
+  }
+  h2 {
+    margin: 0;
     font-size: 0.85em;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--ui-muted, #9a9484);
     text-transform: uppercase;
   }
+  .columns { display: flex; align-items: flex-start; width: max-content; }
+  .columns.laid { min-width: 100%; }
+  .laid table { flex: 1; }
+  .columns table + table { margin-left: 0.8em; border-left: 1px solid color-mix(in srgb, var(--ui-line, #3e3a2f) 80%, transparent); }
+  .columns table + table .count { padding-left: 0.8em; }
+  .laid .name { width: 99%; }
   table { border-collapse: collapse; }
   td { padding: 0.08em 0.35em; vertical-align: middle; }
   .count, .each, .total { text-align: right; font-variant-numeric: tabular-nums; }
@@ -174,13 +242,9 @@
     border-radius: 2px;
   }
   .unpriced .chip { color: var(--ui-muted, #9a9484); }
-  .sum {
-    margin: 0.4em 0 0;
-    padding-top: 0.35em;
-    border-top: 1px solid color-mix(in srgb, var(--ui-line, #3e3a2f) 80%, transparent);
-    text-align: right;
-  }
+  .sum { margin: 0; }
   .sum b { font-size: 1.15em; }
+  .rest { text-align: right; }
   .note { margin: 0.25em 0 0; font-size: 0.8em; color: var(--ui-muted, #9a9484); }
   .warn { color: #e0a060; }
   .loss, .map b.loss { color: #e08a7a; }
