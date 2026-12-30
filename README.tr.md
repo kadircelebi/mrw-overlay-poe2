@@ -99,6 +99,8 @@ Oyunda eşyanın üstüne gel ve Alt+E'ye bas. Küçük bir pencere eşyayı oku
 
 <p align="center"><img src="docs/price-check.png" alt="Unique eşyada Alt+E" width="400"> <img src="docs/price-check-currency.png" alt="Currency'de Alt+E" width="480"></p>
 
+**Controller'la.** Eşyanın üstündeyken L3 + R3'e bas, fiyat sorgusu açılsın. Sonrasında fareye uzanman gerekmez: D-pad ya da sol çubuk pencerede gezdirir, A işaretler, sol ve sağ affix'in min değerini değiştirir, LB ve RB arama türünü değiştirir, X arar, B kapatır. L3 + R3'ü basılı tutarsan Alt+Q'nun fiyat etiketleri gelir. Xbox ve uyumlu controller'larla çalışır; Ayarlar → Fiyat sorgulama'dan başka düğmeler seçebilir ya da kapatabilirsin. Tek sınır oyundan geliyor: controller'la oynarken oyun stash'teki eşyaları kopyalamıyor, orada yalnız currency ve gem'lere bakılabiliyor.
+
 **Filtren bu eşyaya ne yapıyor?** Aynı pencere, loot filtrenin eşyayı gösterip göstermediğini ve bunu hangi kuralın belirlediğini söyler. Bir daha görmek istemiyor musun? **Alt+H** onu filtreden gizler: ya tamamen ya da yalnız ucuzken. Gizlediğin her şey "Gizlediklerim"e düşer, oradan geri alabilirsin.
 
 <p align="center"><img src="docs/filter-assistant.png" alt="Filtre bu eşyaya ne yapıyor" width="400"> <img src="docs/hide.png" alt="Alt+H ile filtrede gizle" width="480"></p>
@@ -159,6 +161,11 @@ Runeshape Combinations panelini aç ve Alt+Q'ya bas. Her ödülün yanına, değ
 Satıcının (Ange) yaptığı satışlar gün gün: bu oyun oturumu, bugün ve lig toplamları bugünkü kurla, sattığın her şeyde arama. Uygulama kendi satış geçmişini tarayıcı bağlantısıyla pathofexile.com'dan, oyunda Ange konuştuktan kısa süre sonra okur ve bilgisayarında saklar; böylece geçmiş, trade sitesinin gösterdiği son 100 satışın ötesine uzar. İsteğe bağlı küçük bir şerit oyunun üstünde bu oturumun ve ligin kazancını gösterir: tıklamalar oyuna geçer, şeridi ekranda istediğin yere sürükleyebilirsin. İkisi de sen açana kadar kapalıdır.
 
 <p align="center"><img src="docs/tracker.png" alt="Satış takibi" width="480"> <img src="docs/earnings.png" alt="Oyunun üstünde kazanç şeridi" width="400"></p>
+
+### Notlar, Alt+N
+Oyunun üstünde bir not defteri: sırada ne farmlayacağın, anlaştığın fiyatlar, bir sonraki respec'in planı. Yazdıkça kaydedilir, aranabilir, başa sabitlenebilir ve yalnız bilgisayarında durur. Notun altına pazardaki kayıtlı bir aramanı ekleyebilirsin, tek tıkla pazarda açılır; ya da bir map kazancı oturumunu rakamlarıyla koyabilirsin.
+
+<p align="center"><img src="docs/notes.png" alt="Altında kayıtlı bir pazar araması ve map kazancı oturumu olan bir not" width="640"></p>
 
 ### Campaign kutusu
 Oyunun üstünde küçük bir kutu, bulunduğun Campaign bölgesinde nelere dikkat edeceğini söyler: kaçırılmaması gereken kalıcı ödüller, isteğe bağlı duraklar, yol ipuçları ve sonraki adım. Oyunun log dosyasından seni kendiliğinden izler, map ve hideout'ta gizlenir. Altı Act'in hepsi Takip penceresinin Campaign sekmesinde de okunabilir; kutu da oradan açılır. Notlar İngilizce ve Türkçedir.

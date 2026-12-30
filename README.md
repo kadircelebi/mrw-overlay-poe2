@@ -99,6 +99,8 @@ Hover an item in game and press Alt+E. A small window reads the item, ticks the 
 
 <p align="center"><img src="docs/price-check.png" alt="Alt+E price check on a unique" width="400"> <img src="docs/price-check-currency.png" alt="Alt+E price check on currency" width="480"></p>
 
+**With a controller.** Press L3 + R3 over an item and the price check opens. You don't have to reach for the mouse after that: the D-pad or the left stick moves through the window, A picks, left and right change a modifier's minimum, LB and RB switch the kind of search, X searches and B closes. Hold L3 + R3 instead for the Alt+Q price labels. It works with Xbox and compatible controllers, and Settings → Price check lets you pick other buttons or turn it off. One limit comes from the game: with a controller it copies no items in the stash, so only currency and gems can be checked there.
+
 **What is your filter doing with this?** The same window tells you whether your loot filter shows or hides the item, and which rule decided it. Don't want to see it again? **Alt+H** hides it from the filter, either for good or only while it's cheap. Everything you hide lands in "Hidden by me", where you can undo it.
 
 <p align="center"><img src="docs/filter-assistant.png" alt="What the filter does with this item" width="400"> <img src="docs/hide.png" alt="Alt+H hide in the loot filter" width="480"></p>
@@ -159,6 +161,11 @@ Open the Runeshape Combinations panel and press Alt+Q. Every reward gets a price
 Your merchant (Ange) sales, day by day, with totals for this game session, today and the league at today's rates, and a search over everything you sold. The app reads your own sales history from pathofexile.com through the browser link, shortly after Ange speaks in game, and keeps it on your PC, so the history keeps growing past the trade site's last 100 sales. An optional small strip over the game shows this session's and the league's earnings: clicks go through to the game, and you can drag it anywhere on the screen. Both stay off until you turn them on.
 
 <p align="center"><img src="docs/tracker.png" alt="Sales tracker" width="480"> <img src="docs/earnings.png" alt="Earnings strip over the game" width="400"></p>
+
+### Notes, Alt+N
+A notepad over the game: what to farm next, prices you agreed on, the plan for your next respec. Notes are saved as you type, can be searched and pinned, and stay on your PC. Under a note you can put a saved market search, which opens in the market with one click, or a map loot session with its figures.
+
+<p align="center"><img src="docs/notes.png" alt="A note with a saved market search and a map loot session under it" width="640"></p>
 
 ### Campaign box
 A small box over the game says what to watch for in the campaign area you are in: lasting rewards not to miss, optional stops, how to find the way and where to go next. It follows you by itself from the game's log and hides in maps and hideouts. All six acts can also be read in the tracker's Campaign tab, where you turn the box on. The notes are in English and Turkish.
