@@ -318,6 +318,13 @@ export function DeleteLootSession(id: number): $CancellablePromise<$models.LootL
     return $Call.ByID(2641002784, id);
 }
 
+/**
+ * DeleteNote forgets a note.
+ */
+export function DeleteNote(id: string): $CancellablePromise<void> {
+    return $Call.ByID(4077101846, id);
+}
+
 export function DeleteOverlaySearch(id: string): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(768745922, id);
 }
@@ -642,6 +649,13 @@ export function GetMeta(): $CancellablePromise<$models.Meta> {
     return $Call.ByID(4134938394);
 }
 
+/**
+ * GetNotes returns the notes with their links brought up to date.
+ */
+export function GetNotes(): $CancellablePromise<$models.NotesView> {
+    return $Call.ByID(1217288156);
+}
+
 export function GetOverlayDraft(): $CancellablePromise<trade$0.EvaluateRequest> {
     return $Call.ByID(1871640596);
 }
@@ -731,6 +745,13 @@ export function HideMarket(): $CancellablePromise<void> {
     return $Call.ByID(1478215353);
 }
 
+/**
+ * HideNotes closes the notes window.
+ */
+export function HideNotes(): $CancellablePromise<void> {
+    return $Call.ByID(3142140482);
+}
+
 export function HideOverlay(): $CancellablePromise<void> {
     return $Call.ByID(3763686891);
 }
@@ -790,6 +811,14 @@ export function Leagues(): $CancellablePromise<string[] | null> {
  */
 export function LeavePage(name: string, state: string, busy: boolean): $CancellablePromise<void> {
     return $Call.ByID(4101362891, name, state, busy);
+}
+
+/**
+ * LinkNote adds a saved search (kind "search") or a session of the current
+ * league ("session"), named ref, to a note.
+ */
+export function LinkNote(id: string, kind: string, ref: string): $CancellablePromise<$models.NotesView> {
+    return $Call.ByID(2618692513, id, kind, ref);
 }
 
 /**
@@ -932,6 +961,14 @@ export function OpenLinkIn(id: string): $CancellablePromise<void> {
 }
 
 /**
+ * OpenNoteLink opens a note's saved search in the market (its copy when the
+ * saved one was deleted), or its session in the tracker.
+ */
+export function OpenNoteLink(id: string, kind: string, ref: string): $CancellablePromise<void> {
+    return $Call.ByID(2215702133, id, kind, ref);
+}
+
+/**
  * OpenPathOfBuildingPage opens Path of Building Community's page in the
  * default browser. The address is fixed here, not taken from the page.
  */
@@ -983,6 +1020,13 @@ export function ParseCraftText(raw: string): $CancellablePromise<overlay$0.Snaps
  */
 export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(4205673987, raw);
+}
+
+/**
+ * PinNote keeps a note at the top of the list, or lets it go.
+ */
+export function PinNote(id: string, on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3671967648, id, on);
 }
 
 /**
@@ -1252,6 +1296,13 @@ export function SaveCraftLibrary(data: string): $CancellablePromise<void> {
     return $Call.ByID(348271293, data);
 }
 
+/**
+ * SaveNote keeps a note's title and text; id is the page's own name for it.
+ */
+export function SaveNote(id: string, title: string, text: string): $CancellablePromise<void> {
+    return $Call.ByID(1730950084, id, title, text);
+}
+
 export function SaveOverlaySearch(name: string, folder: string, query: trade$0.EvaluateRequest): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(433513828, name, folder, query);
 }
@@ -1285,6 +1336,16 @@ export function SaveSharedFarm(id: string, on: boolean): $CancellablePromise<num
 
 export function SaveUITheme(theme: uitheme$0.Theme): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(1693342699, theme);
+}
+
+/**
+ * SavedSearchTexts are the trade site's words for what the saved searches, and
+ * the ones kept in notes, look for: a stat by its id, a filter by
+ * "group.id", a choice of it by "group.id=option". The whole list is a
+ * megabyte, which a page that only names a few searches does without.
+ */
+export function SavedSearchTexts(): $CancellablePromise<{ [_ in string]?: string } | null> {
+    return $Call.ByID(4208459140);
 }
 
 /**
@@ -1432,6 +1493,14 @@ export function ShowMarketWithQuery($in: trade$0.EvaluateRequest): $CancellableP
 }
 
 /**
+ * ShowNotes opens the notes window, on the game's screen the first time and
+ * then where the player left it.
+ */
+export function ShowNotes(): $CancellablePromise<void> {
+    return $Call.ByID(668818433);
+}
+
+/**
  * ShowSettings opens the settings window, on a given section when one is
  * named, and puts the tray panel away: the two are never needed at once.
  */
@@ -1572,6 +1641,13 @@ export function UnhideItem(entry: filter$0.HiddenItem): $CancellablePromise<$mod
  */
 export function UniqueIcons(): $CancellablePromise<{ [_ in string]?: string } | null> {
     return $Call.ByID(1751108448);
+}
+
+/**
+ * UnlinkNote takes a link off a note; what it points at stays.
+ */
+export function UnlinkNote(id: string, kind: string, ref: string): $CancellablePromise<void> {
+    return $Call.ByID(4067032126, id, kind, ref);
 }
 
 /**

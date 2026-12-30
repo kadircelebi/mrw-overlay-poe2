@@ -3,8 +3,9 @@
   // opens the whole list, and typing narrows it the way the affix search does
   // (wordMatcher: every typed word must appear).
   import { wordMatcher } from './wordMatch'
-  type Option = { id?: string | null; text: string }
-  let { options, value, onchange, label = '', placeholder = '', roomy = false }: {
+  // note is a smaller line under the text, found by typing too.
+  type Option = { id?: string | null; text: string; note?: string }
+  let { options, value, onchange, label = '', placeholder = '', roomy = false, up = false }: {
     options: Option[]
     value: string
     onchange: (value: string) => void
@@ -13,6 +14,8 @@
     placeholder?: string
     // At the size of an ordinary window rather than the market's.
     roomy?: boolean
+    // The list opens above the field (one at the bottom of its window).
+    up?: boolean
   } = $props()
 
   const listId = $props.id()
@@ -25,7 +28,7 @@
   const shown = $derived.by(() => {
     if (!query.trim()) return options
     const matches = wordMatcher(query)
-    return options.filter((option) => matches(option.text))
+    return options.filter((option) => matches(option.note ? `${option.text}\n${option.note}` : option.text))
   })
 
   function openList() {
@@ -61,7 +64,7 @@
   }
 </script>
 
-<span class="search-select" class:roomy>
+<span class="search-select" class:roomy class:up>
   <input
     value={open ? query : selectedText}
     placeholder={(open && selectedText) || placeholder}
@@ -83,7 +86,7 @@
     <div class="options" id={listId} role="listbox" tabindex="-1" bind:this={list} onmousedown={(event) => event.preventDefault()}>
       {#each shown as option, index}
         <button type="button" role="option" aria-selected={(option.id ?? '') === value} class:active={index === active} class:chosen={(option.id ?? '') === value}
-          onmousedown={() => pick(option)} onmouseenter={() => active = index}>{option.text}</button>
+          onmousedown={() => pick(option)} onmouseenter={() => active = index}>{option.text}{#if option.note}<small>{option.note}</small>{/if}</button>
       {/each}
     </div>
   {/if}
@@ -96,7 +99,9 @@
   .caret{position:absolute;right:6px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ui-muted,#8a846f);font-size:9px}
   .options{position:absolute;z-index:30;top:100%;left:0;right:0;max-height:260px;overflow:auto;border:1px solid var(--ui-line-strong,#555042);background:var(--ui-sunk,#111310);box-shadow:0 10px 30px var(--ui-shadow,#000)}
   button{display:block;width:100%;padding:6px 7px;border:0;border-bottom:1px solid var(--ui-line,#282a25);background:transparent;color:var(--ui-gold-bright,#c3bda8);text-align:left;font:inherit;font-size:10px;cursor:pointer}
+  small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-top:2px;color:var(--ui-muted,#8a846f);font-size:.88em;line-height:1.35}
   button.active{background:var(--ui-hover,#25271f)}
+  .up .options{top:auto;bottom:100%}
   .roomy input{padding:8px 22px 8px 10px;border-color:var(--line-strong);background:var(--sunk);color:var(--text);font-size:13px}
   .roomy button{padding:7px 10px;font-size:12.5px}
   .roomy .caret{right:9px;font-size:11px}

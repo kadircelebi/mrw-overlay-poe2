@@ -2,6 +2,7 @@ package app
 
 import (
 	"log"
+	"os"
 	"strings"
 	"time"
 
@@ -12,7 +13,8 @@ import (
 
 // syncChatShortcuts holds the in-game shortcuts only while the game is the
 // active window, so the keys stay free for every other program: the chat
-// commands (when switched on) and the one that opens the main panel.
+// commands (when switched on) and the ones that open the main panel and the
+// notes (those also over the app's own windows, see HoldsNotesKey).
 func (s *AppService) syncChatShortcuts() {
 	if s.app == nil {
 		return
@@ -27,6 +29,10 @@ func (s *AppService) syncChatShortcuts() {
 			want = settings.ChatCommands()
 		}
 		panelKey = settings.PanelHotkey
+	}
+	notesKey := ""
+	if !capture && settings.HoldsNotesKey(s.gameActive.Load(), s.appActive.Load()) {
+		notesKey = settings.NotesHotkey
 	}
 
 	s.chatMu.Lock()
@@ -53,6 +59,13 @@ func (s *AppService) syncChatShortcuts() {
 			s.chatKeys = append(s.chatKeys, panelKey)
 		}
 	}
+	if notesKey != "" {
+		if err := s.app.GlobalShortcut.Register(notesKey, s.toggleNotes); err != nil {
+			log.Printf("notes shortcut %s: %v", notesKey, err)
+		} else {
+			s.chatKeys = append(s.chatKeys, notesKey)
+		}
+	}
 }
 
 // setGameActive follows the foreground window. The shortcuts change only
@@ -76,11 +89,15 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 			s.whispers.Follow(path)
 		}
 	}
+	own := !active && overlay.WindowPID(hwnd) == uint32(os.Getpid())
+	ownChanged := s.appActive.Swap(own) != own
 	if s.gameActive.Swap(active) != active {
 		s.syncChatShortcuts()
 		if active {
 			s.placeCampaign()
 		}
+	} else if ownChanged {
+		s.syncChatShortcuts()
 	}
 	// The boxes stay while one of the app's own windows over the game is in
 	// front: hidden for the price check and shown again as the game came

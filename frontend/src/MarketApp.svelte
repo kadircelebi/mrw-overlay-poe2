@@ -457,6 +457,13 @@
       mode = 'search'
       openInTab('farm:' + JSON.stringify(query), () => fillSaved({ id: '', name, query, createdAt: '' }))
     })
+    // A saved search opened from a note: the list may have changed since.
+    const offSaved = Events.On('market-saved', async (event) => {
+      await loaded
+      library = (await AppService.GetSavedOverlaySearches().catch(() => null)) ?? library
+      const one = library.searches?.find((s) => s.id === event.data)
+      if (one) loadSaved(one)
+    })
     const offLang = followAppLanguage()
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
@@ -464,7 +471,7 @@
     const offCatalog = Events.On('trade-catalog', () => {
       AppService.GetTradeCatalog().then((c) => (catalog = c)).catch(() => {})
     })
-    return () => { offQuery(); offSearch(); offLang(); offCatalog(); window.removeEventListener('open-trade', openTrade) }
+    return () => { offQuery(); offSearch(); offSaved(); offLang(); offCatalog(); window.removeEventListener('open-trade', openTrade) }
   })
 
   function openFromOverlay(snap: Snapshot, draft?: EvaluateRequest) {

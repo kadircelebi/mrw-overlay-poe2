@@ -25,6 +25,7 @@ import (
 	"poe2filter/internal/insights"
 	"poe2filter/internal/itemart"
 	"poe2filter/internal/lootlog"
+	"poe2filter/internal/notes"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/pob"
 	"poe2filter/internal/profileclient"
@@ -147,6 +148,8 @@ type AppService struct {
 	chatMu     sync.Mutex
 	chatKeys   []string
 	gameActive atomic.Bool
+	// appActive is set while one of the app's own windows is the active one.
+	appActive atomic.Bool
 	// boxesShown is set while the boxes lie over the game: the game or one
 	// of the app's small windows over it is the active window (overGame).
 	boxesShown atomic.Bool
@@ -235,6 +238,11 @@ type AppService struct {
 	itemArt     *itemart.Store
 	buildPics   buildPictures
 	buildWindow *page
+	// notes are the player's notes, notesWindow where they write them
+	// (Alt+N); notesPlaced is set once it has had its first place.
+	notes       *notes.Store
+	notesWindow *page
+	notesPlaced atomic.Bool
 }
 
 func newAppService(meta Meta) *AppService {
@@ -263,6 +271,7 @@ func newAppService(meta Meta) *AppService {
 		lootLog:       lootlog.New(meta.DataDir),
 		stashLog:      stashlog.New(meta.DataDir),
 		speedrun:      speedrun.NewStore(meta.DataDir),
+		notes:         notes.New(meta.DataDir),
 	}
 	svc.itemArt = itemart.Open(filepath.Join(meta.DataDir, "data", "item_art.json"))
 	svc.builds = newBuildManager(meta.DataDir, func(name string, data any) {

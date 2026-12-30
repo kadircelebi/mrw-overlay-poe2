@@ -252,6 +252,43 @@ func TestStashScanDefaults(t *testing.T) {
 	}
 }
 
+// The notes' shortcut comes as Alt+N, also for an overlay.json written before
+// it, unless the player already gave Alt+N to something else.
+func TestNotesHotkeyDefault(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "overlay.json")
+	if err := os.WriteFile(path, []byte(`{"enabled":true,"hotkey":"Alt+E"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s := LoadSettings(path); s.NotesHotkey != "Alt+N" {
+		t.Fatalf("old file: %q", s.NotesHotkey)
+	}
+	s := DefaultSettings()
+	s.StashScanHotkey = "Alt+N"
+	s.Normalize()
+	if s.NotesHotkey != "" || s.DistinctHotkeys() != nil {
+		t.Fatalf("taken Alt+N kept: %q %v", s.NotesHotkey, s.DistinctHotkeys())
+	}
+	s = DefaultSettings()
+	s.NotesHotkey = s.CraftHotkey
+	if s.DistinctHotkeys() == nil {
+		t.Fatal("notes shortcut equal to the craft shortcut was accepted")
+	}
+}
+
+// Every other program keeps the notes' shortcut, and so do the app's own text
+// fields when it is something typed.
+func TestHoldsNotesKey(t *testing.T) {
+	for key, inApp := range map[string]bool{"Alt+N": true, "Ctrl+Space": true, "F10": true, "Shift+F2": true, "Shift+Space": false, "Shift+N": false} {
+		s := Settings{NotesHotkey: key}
+		if !s.HoldsNotesKey(true, false) || s.HoldsNotesKey(false, true) != inApp || s.HoldsNotesKey(false, false) {
+			t.Errorf("%s: game %v, app %v, elsewhere %v", key, s.HoldsNotesKey(true, false), s.HoldsNotesKey(false, true), s.HoldsNotesKey(false, false))
+		}
+	}
+	if (Settings{}).HoldsNotesKey(true, true) {
+		t.Error("no shortcut, yet one is held")
+	}
+}
+
 // A settings file from before the controller gets the app's own buttons, one
 // with others keeps them, and what is no choice becomes the app's own.
 func TestControllerSetting(t *testing.T) {

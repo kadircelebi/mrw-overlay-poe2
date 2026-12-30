@@ -135,6 +135,10 @@ type Settings struct {
 	// BuildHotkey opens the build comparison window (Path of Building), or
 	// closes it when open.
 	BuildHotkey string `json:"build_hotkey"`
+	// NotesHotkey opens the notes, or closes them when open. It is taken only
+	// while the game or the app is in front, whether the overlay is switched
+	// on or not: it reads nothing and sends no keys (HoldsNotesKey).
+	NotesHotkey string `json:"notes_hotkey"`
 	// Controller is the pair of controller buttons (Controllers) that checks
 	// an item's price, and held down shows the price labels; "off" for none.
 	Controller     string  `json:"controller"`
@@ -204,7 +208,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashScanHotkey: "Alt+U", SpeedrunHotkey: "Alt+T", BuildHotkey: "Alt+B", Controller: Controllers[0]}
+	return Settings{Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashScanHotkey: "Alt+U", SpeedrunHotkey: "Alt+T", BuildHotkey: "Alt+B", NotesHotkey: "Alt+N", Controller: Controllers[0]}
 }
 
 // Controllers are the controller's choices of buttons for the price check,
@@ -236,7 +240,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashScanHotkey, s.SpeedrunHotkey, s.BuildHotkey, s.PanelHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashScanHotkey, s.SpeedrunHotkey, s.BuildHotkey, s.NotesHotkey, s.PanelHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -251,6 +255,26 @@ func (s Settings) DistinctHotkeys() error {
 		seen[k] = true
 	}
 	return nil
+}
+
+// HoldsNotesKey reports whether the notes' shortcut is taken now: always
+// while the game is in front, and over the app's own windows unless the key
+// writes there, as Shift+Space does between two words in capitals.
+func (s Settings) HoldsNotesKey(game, app bool) bool {
+	return s.NotesHotkey != "" && (game || app && !writes(s.NotesHotkey))
+}
+
+// writes reports whether a text field takes key as something typed: a letter
+// or a space with no other modifier than Shift.
+func writes(key string) bool {
+	parts := strings.Split(strings.ToLower(key), "+")
+	last := parts[len(parts)-1]
+	for _, m := range parts[:len(parts)-1] {
+		if m != "shift" {
+			return false
+		}
+	}
+	return len(last) == 1 || last == "space"
 }
 
 // ChatCommand is a shortcut and the chat line it sends. In Text, {last}
@@ -369,6 +393,12 @@ func (s *Settings) Normalize() {
 		// As with Alt+Q: a player who already gave Alt+U to something else
 		// keeps it.
 		s.StashScanHotkey = ""
+	}
+	s.NotesHotkey = strings.TrimSpace(s.NotesHotkey)
+	if strings.EqualFold(s.NotesHotkey, "Alt+N") && (s.uses("Alt+N") || slices.ContainsFunc([]string{s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.SpeedrunHotkey, s.BuildHotkey, s.StashScanHotkey}, func(k string) bool { return strings.EqualFold(k, "Alt+N") })) {
+		// As with Alt+Q: a player who already gave Alt+N to something else
+		// keeps it.
+		s.NotesHotkey = ""
 	}
 	if s.Commands == nil {
 		s.Commands = DefaultChatCommands()

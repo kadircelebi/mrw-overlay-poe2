@@ -484,6 +484,13 @@ export interface Settings {
     "build_hotkey": string;
 
     /**
+     * NotesHotkey opens the notes, or closes them when open. It is taken only
+     * while the game or the app is in front, whether the overlay is switched
+     * on or not: it reads nothing and sends no keys (HoldsNotesKey).
+     */
+    "notes_hotkey": string;
+
+    /**
      * Controller is the pair of controller buttons (Controllers) that checks
      * an item's price, and held down shows the price labels; "off" for none.
      */

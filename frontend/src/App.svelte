@@ -39,7 +39,7 @@
   // event keeps them in step.
   let { win = 'panel' }: { win?: 'panel' | 'settings' } = $props()
 
-  type OverlayPage = 'priceCheck' | 'craft' | 'build' | 'expedition' | 'tracker' | 'campaign'
+  type OverlayPage = 'priceCheck' | 'craft' | 'build' | 'expedition' | 'tracker' | 'campaign' | 'notes'
   type Section = 'rules' | 'groups' | 'look' | OverlayPage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
   const sections: { head: string; items: { id: Section; label: string }[] }[] = $derived([
     {
@@ -59,6 +59,7 @@
         { id: 'expedition', label: t('hk.expedition') },
         { id: 'tracker', label: t('hk.tracker') },
         { id: 'campaign', label: t('hk.campaign') },
+        { id: 'notes', label: t('notes.title') },
       ],
     },
     {
@@ -83,6 +84,7 @@
     expedition: 'page.expedition',
     tracker: 'page.tracker',
     campaign: 'page.campaign',
+    notes: 'page.notes',
     account: 'page.account',
     profiles: 'page.profiles',
     updates: 'page.updates',
@@ -527,7 +529,7 @@
   // that open its window, and its shortcuts.
   type HotkeyField =
     | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
-    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'inventory_scan_hotkey' | 'stash_scan_hotkey' | 'build_hotkey'
+    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'inventory_scan_hotkey' | 'stash_scan_hotkey' | 'build_hotkey' | 'notes_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
       points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
@@ -561,6 +563,11 @@
       points: ['ovp.campaign.1', 'ovp.campaign.2', 'ovp.campaign.3'],
       images: ['/hotkeys/campaign-box.jpg', '/hotkeys/campaign.jpg'],
       open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+    },
+    notes: {
+      points: ['ovp.notes.1', 'ovp.notes.2', 'ovp.notes.3'],
+      images: ['/hotkeys/notes.jpg'],
+      open: [{ label: 'ov.openNotes', run: () => AppService.ShowNotes() }],
     },
   }
   const isOverlayPage = (id: Section): id is OverlayPage => id in overlayPages
@@ -1440,6 +1447,7 @@
           <button onclick={() => AppService.ShowSettings('')}>{t('header.settings')}</button>
           <button title={overlaySettings?.craft_hotkey || undefined} onclick={() => AppService.ShowCraft()}>{t('craft.open')}</button>
           <button onclick={() => AppService.ShowTracker()}>{t('tracker.title')}</button>
+          <button title={overlaySettings?.notes_hotkey || undefined} onclick={() => AppService.ShowNotes()}>{t('notes.title')}</button>
           {#if overlaySettings?.enabled}
             <button onclick={() => AppService.ShowMarket()}>{t('panel.market')}{overlaySettings.market_hotkey ? ` · ${overlaySettings.market_hotkey}` : ''}</button>
           {/if}
@@ -1974,15 +1982,18 @@
                 {#if overlaySettings}
                   {@const pg = overlayPages[section]}
                   <div class="narrow ov-page">
-                    <section class="card">
-                      <div class="card-title">
-                        <h2>{t('hk.title')}</h2>
-                        <span class="aside save {overlaySaveState}">
-                          {overlaySaveState === 'saving' ? t('save.saving') : overlaySaveState === 'saved' ? t('save.saved') : ''}
-                        </span>
-                      </div>
-                      <Toggle bind:checked={overlaySettings.enabled} label={t('overlay.enable')} hint={t('overlay.enableHint')} onchange={queueOverlaySave} />
-                    </section>
+                    <!-- The notes work whether the overlay is on or not. -->
+                    {#if section !== 'notes'}
+                      <section class="card">
+                        <div class="card-title">
+                          <h2>{t('hk.title')}</h2>
+                          <span class="aside save {overlaySaveState}">
+                            {overlaySaveState === 'saving' ? t('save.saving') : overlaySaveState === 'saved' ? t('save.saved') : ''}
+                          </span>
+                        </div>
+                        <Toggle bind:checked={overlaySettings.enabled} label={t('overlay.enable')} hint={t('overlay.enableHint')} onchange={queueOverlaySave} />
+                      </section>
+                    {/if}
                     <section class="card">
                       <div class="hk-body">
                         <div class="hk-main">
@@ -2002,7 +2013,14 @@
                       </div>
                     </section>
                     <section class="card">
-                      <h2>{t('hk.keys')}</h2>
+                      <div class="card-title">
+                        <h2>{t('hk.keys')}</h2>
+                        {#if section === 'notes'}
+                          <span class="aside save {overlaySaveState}">
+                            {overlaySaveState === 'saving' ? t('save.saving') : overlaySaveState === 'saved' ? t('save.saved') : ''}
+                          </span>
+                        {/if}
+                      </div>
                       {#if section === 'priceCheck'}
                         {@render hkRow('hotkey', 'hk.check', 'hk.checkHint')}
                         {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
@@ -2023,6 +2041,8 @@
                         {@render hkRow('expedition_reset_hotkey', 'hk.reset', 'expedition.resetHotkeyHint')}
                       {:else if section === 'tracker'}
                         {@render hkRow('tracker_hotkey', 'hk.trackerKey', 'tracker.hotkeyHint')}
+                      {:else if section === 'notes'}
+                        {@render hkRow('notes_hotkey', 'hk.notesKey', 'hk.notesKeyHint')}
                       {:else}
                         {@render hkRow('speedrun_hotkey', 'hk.speedrunKey', 'speedrun.hotkeyHint')}
                       {/if}
@@ -2822,7 +2842,8 @@
     padding: 9px 0;
     border-top: 1px solid var(--line);
   }
-  h2 + .hk-row {
+  h2 + .hk-row,
+  .card-title + .hk-row {
     border-top: 0;
   }
   .hk-text {
@@ -3210,11 +3231,13 @@
   }
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .actions button {
-    flex: 1;
-    padding: 8px;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding: 8px 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
     background: var(--surface-2);

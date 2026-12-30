@@ -39,6 +39,7 @@ export type {
     LootSessionView,
     LootStatusView,
     Meta,
+    NotesView,
     OwnCarry,
     PublishInfo,
     RitualView,

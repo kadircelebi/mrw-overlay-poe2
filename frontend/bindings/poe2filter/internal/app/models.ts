@@ -21,6 +21,9 @@ import * as filtereval$0 from "../filtereval/models.js";
 import * as lootlog$0 from "../lootlog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as notes$0 from "../notes/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as platform$0 from "../platform/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -711,6 +714,15 @@ export interface Meta {
      * MaxItemGroups is how many of their own groups a user may keep.
      */
     "maxItemGroups": number;
+}
+
+/**
+ * NotesView is what the notes window shows. League is the one played now:
+ * the tracker opens only that league's sessions.
+ */
+export interface NotesView {
+    "league": string;
+    "notes": notes$0.Note[] | null;
 }
 
 /**

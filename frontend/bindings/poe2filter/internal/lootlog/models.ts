@@ -57,6 +57,17 @@ export interface Run {
 }
 
 /**
+ * Summary is a session's times, in seconds, and how many maps they count.
+ */
+export interface Summary {
+    "active": number;
+    "inMaps": number;
+    "inRest": number;
+    "breaks": number;
+    "maps": number;
+}
+
+/**
  * Total is a sum of maps.
  */
 export interface Total {

@@ -3,7 +3,7 @@
   // tabs grow one by one: the account's merchant sales, the Expedition rewards
   // chosen map by map, what the maps brought, the campaign, the farms
   // players share, and the carriers.
-  import { onDestroy, onMount } from 'svelte'
+  import { onDestroy, onMount, tick } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
   import type { CampaignStatusView, ExpeditionEntry, ExpeditionHistoryView, LootLogView, LootMap, LootSessionView, TradeHistoryView, TradeSale } from '../bindings/poe2filter/internal/app/models'
@@ -51,7 +51,7 @@
 
   let timer: ReturnType<typeof setInterval> | undefined
   onMount(() => {
-    keepPage({
+    const before = keepPage({
       busy: () => busy,
       save: () => $state.snapshot({ tab, campaignView, query, lootOpen, sessionUnfolded, unfolded, actPicked, farms }),
     }).then((kept) => {
@@ -67,6 +67,16 @@
     const off = Events.On('trade-history', (event) => accept(event.data as TradeHistoryView))
     const offExp = Events.On('expedition-history', (event) => (exp = event.data as ExpeditionHistoryView))
     const offLoot = Events.On('loot-log', (event) => (loot = event.data as LootLogView))
+    // A session opened from a note: unfolded, and brought into view.
+    const offSession = Events.On('tracker-session', async (event) => {
+      await before
+      const id = event.data as number
+      loot = await AppService.GetLootLog().catch(() => loot)
+      tab = 'loot'
+      sessionUnfolded[id] = true
+      await tick()
+      document.getElementById(`session-${id}`)?.scrollIntoView({ block: 'start' })
+    })
     const offLang = followAppLanguage()
     timer = setInterval(() => (now = Date.now()), 1000)
     return () => {
@@ -74,6 +84,7 @@
       offExp()
       offLoot()
       offCampaign()
+      offSession()
       offLang()
     }
   })
@@ -640,7 +651,7 @@
         </div>
 
         {#each sessions as ss (ss.id)}
-          <div class="session" class:current={ss.open}>
+          <div class="session" class:current={ss.open} id="session-{ss.id}">
             <button class="session-head" aria-expanded={sessionShown(ss)} onclick={() => (sessionUnfolded[ss.id] = !sessionShown(ss))}>
               <span class="chev">{sessionShown(ss) ? '▾' : '▸'}</span>
               <span class="title">{sessionTitle(ss)}</span>

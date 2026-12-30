@@ -5,5 +5,6 @@ export type {
     Doubt,
     Item,
     Run,
+    Summary,
     Total
 } from "./models.js";

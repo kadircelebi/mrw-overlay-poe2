@@ -396,6 +396,16 @@ func Run(opt Options) {
 		Windows:          application.WindowsWindow{HiddenOnTaskbar: true}, URL: "/?view=build",
 	}, hides, nil)
 
+	// The player's notes (Alt+N). It can stand on another screen beside the
+	// game, so it is not kept inside the game's window.
+	notesWindow := svc.pages.add(application.WebviewWindowOptions{
+		Name: "notes", Title: "MrW Overlay · Notes", Width: notesWidth, Height: notesHeight,
+		MinWidth: 520, MinHeight: 360, Frameless: true, AlwaysOnTop: true,
+		Hidden:           true,
+		BackgroundColour: svc.uiThemeBackground(),
+		Windows:          application.WindowsWindow{HiddenOnTaskbar: true}, URL: "/?view=notes",
+	}, hides, nil)
+
 	// The tracker: an ordinary window meant to stay open beside the game
 	// (another monitor), its tabs filled by the logs and the trade site.
 	trackerWindow := svc.pages.add(application.WebviewWindowOptions{
@@ -463,6 +473,7 @@ func Run(opt Options) {
 	svc.campaignBoxWindow = campaignBoxWindow
 	svc.speedrunBoxWindow = speedrunBoxWindow
 	svc.buildWindow = buildWindow
+	svc.notesWindow = notesWindow
 	svc.grips = grips
 	svc.pages.keepInGame(overlayWindow, marketWindow, craftWindow, expeditionWindow)
 	if opt.Show {
