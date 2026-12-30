@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-13T12:02:35Z",
+  "built": "2026-12-26T22:55:32Z",
   "acts": [
     {
       "id": "act1",
@@ -20,7 +20,7 @@
             {"kind": "must", "en": "Clearfell: Beira, +10% Cold Res", "tr": "Clearfell: Beira, +%10 Cold Res"},
             {"kind": "must", "en": "Hunting Grounds: Crowbell, 2 weapon set passive points", "tr": "Hunting Grounds: Crowbell, 2 silah seti pasif puanı"},
             {"kind": "must", "en": "Freythorn: King in the Mists, +30 Spirit and a Lvl 4 Spirit gem", "tr": "Freythorn: King in the Mists, +30 Spirit ve Lvl 4 Spirit gem"},
-            {"kind": "must", "en": "Ogham Farmlands: Una's Lute, 2 passive points", "tr": "Ogham Farmlands: Una's Lute, 2 pasif puan"},
+            {"kind": "must", "en": "Ogham Farmlands: Una's Lute, 2 weapon set passive points", "tr": "Ogham Farmlands: Una's Lute, 2 silah seti pasif puanı"},
             {"kind": "must", "en": "Ogham Manor: Candlemass, +20 max Life", "tr": "Ogham Manor: Candlemass, +20 max Life"},
             {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 10% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %10'a kadar hızlı bot, yeni silah, flask."}
           ]
@@ -119,7 +119,7 @@
           "id": "G1_13_1",
           "name": "Ogham Farmlands",
           "notes": [
-            {"kind": "must", "en": "Una's Lute, past the broken caravans: 2 passive points", "tr": "Una's Lute, bozuk kervanların ötesinde: 2 pasif puan"},
+            {"kind": "must", "en": "Una's Lute, past the broken caravans: 2 weapon set passive points", "tr": "Una's Lute, bozuk kervanların ötesinde: 2 silah seti pasif puanı"},
             {"kind": "tip", "en": "Usually down and left; the exit is on the wall opposite the entrance.", "tr": "Genelde sol aşağı; çıkış girişin karşı duvarındadır."},
             {"kind": "next", "en": "Exit to Ogham Village.", "tr": "Çıkış: Ogham Village."}
           ]
@@ -171,7 +171,7 @@
             {"kind": "must", "en": "Traitor's Passage: Balbala unlocks your first ascendancy trial", "tr": "Traitor's Passage: Balbala ilk ascendancy denemesini açar"},
             {"kind": "must", "en": "Keth: Kabala, 2 weapon set passive points", "tr": "Keth: Kabala, 2 silah seti pasif puanı"},
             {"kind": "must", "en": "Valley of the Titans: Ancient Vows, pick a bonus", "tr": "Valley of the Titans: Ancient Vows, bir bonus seç"},
-            {"kind": "must", "en": "Deshar: Final Letter, 2 passive points", "tr": "Deshar: Final Letter, 2 pasif puan"},
+            {"kind": "must", "en": "Deshar: Final Letter, 2 weapon set passive points", "tr": "Deshar: Final Letter, 2 silah seti pasif puanı"},
             {"kind": "must", "en": "Spires of Deshar: Sisters of Garukhan, +10% Lightning Res", "tr": "Spires of Deshar: Sisters of Garukhan, +%10 Lightning Res"},
             {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 15% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %15'e kadar hızlı bot, yeni silah, flask."}
           ]
@@ -293,7 +293,7 @@
           "id": "G2_8",
           "name": "Deshar",
           "notes": [
-            {"kind": "must", "en": "Final Letter, outside one of the buildings: 2 passive points", "tr": "Final Letter, binalardan birinin dışında: 2 pasif puan"},
+            {"kind": "must", "en": "Final Letter, outside one of the buildings: 2 weapon set passive points", "tr": "Final Letter, binalardan birinin dışında: 2 silah seti pasif puanı"},
             {"kind": "tip", "en": "The exit is on the far edge of the second group of buildings.", "tr": "Çıkış ikinci bina grubunun uzak kenarında."},
             {"kind": "next", "en": "Exit to Path of Mourning.", "tr": "Çıkış: Path of Mourning."}
           ]
