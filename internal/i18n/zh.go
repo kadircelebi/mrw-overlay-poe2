@@ -6,6 +6,14 @@ package i18n
 var zh = map[string]string{
 	"app.description": "依即時市場價格自動更新的 PoE2 撿物過濾器",
 
+	"webview.install":        "MrW Overlay 需要 Microsoft Edge WebView2 Runtime 才能顯示視窗，但在這台電腦上找不到。\n\n要現在從 Microsoft 下載並安裝嗎？可能需要幾分鐘。",
+	"webview.installing":     "正在安裝 WebView2 Runtime",
+	"webview.installingHint": "正在從 Microsoft 下載，可能需要幾分鐘。完成後 MrW Overlay 會開啟。",
+	"webview.missing":        "MrW Overlay 需要 Microsoft Edge WebView2 Runtime 才能顯示視窗，但在這台電腦上找不到。\n\n要現在從 Microsoft 下載嗎？安裝後請重新啟動 MrW Overlay。",
+	"webview.downloadFailed": "無法下載 WebView2 Runtime。請檢查網路連線，然後重新啟動 MrW Overlay。",
+	"webview.failed":         "無法安裝 WebView2 Runtime。",
+	"webview.repair":         "如果 Windows 顯示已安裝，請修復它：設定 → 應用程式 → 已安裝的應用程式 → Microsoft Edge WebView2 Runtime → 修改 → 修復。然後重新啟動 MrW Overlay。",
+
 	"tray.open":        "開啟面板",
 	"tray.settings":    "設定",
 	"tray.tracker":     "追蹤",

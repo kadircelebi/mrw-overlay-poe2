@@ -4,6 +4,14 @@ var ru = map[string]string{
 	// Application
 	"app.description": "Фильтр лута для PoE2, всегда по актуальным ценам рынка",
 
+	"webview.install":        "Чтобы показывать свои окна, MrW Overlay нужен Microsoft Edge WebView2 Runtime, а на этом компьютере он не найден.\n\nСкачать его с сайта Microsoft и установить сейчас? Это может занять несколько минут.",
+	"webview.installing":     "Установка WebView2 Runtime",
+	"webview.installingHint": "Он скачивается с сайта Microsoft, это может занять несколько минут. Затем MrW Overlay откроется.",
+	"webview.missing":        "Чтобы показывать свои окна, MrW Overlay нужен Microsoft Edge WebView2 Runtime, а на этом компьютере он не найден.\n\nСкачать его с сайта Microsoft? Установите его и снова запустите MrW Overlay.",
+	"webview.downloadFailed": "Не удалось скачать WebView2 Runtime. Проверьте подключение к интернету и снова запустите MrW Overlay.",
+	"webview.failed":         "Не удалось установить WebView2 Runtime.",
+	"webview.repair":         "Если Windows сообщает, что он уже установлен, восстановите его: Параметры → Приложения → Установленные приложения → Microsoft Edge WebView2 Runtime → Изменить → Восстановить. Затем снова запустите MrW Overlay.",
+
 	// Tray menu and tooltip
 	"tray.open":        "Открыть панель",
 	"tray.settings":    "Настройки",

@@ -226,7 +226,7 @@ Then:
 2. In game: **Options → Item Filter → auto_updated**.
 3. After each update the app types `/reloaditemfilter` into the chat once your next loading screen is over, and the game loads the new filter. If you turn that off (**Settings → Updates**), press **Reload** next to the filter yourself.
 
-Windows 10/11 with WebView2 (built into Windows 11). Settings live in `%APPDATA%\PoE2Filtre`, shared by both builds.
+Windows 10/11 with Microsoft's WebView2 Runtime. Windows 11 has it built in; if it is missing, the app offers to get it [from Microsoft](https://go.microsoft.com/fwlink/p/?LinkId=2124703) when it starts. Settings live in `%APPDATA%\PoE2Filtre`, shared by both builds.
 
 ### Uninstall
 

@@ -226,7 +226,7 @@ Sonra:
 2. Oyunda: **Options → Item Filter → auto_updated**.
 3. Her güncellemeden sonra uygulama, bir sonraki yükleme ekranı bitince sohbete `/reloaditemfilter` yazar ve oyun yeni filtreyi yükler. Bunu kapatırsan (**Ayarlar → Güncellemeler**) filtrenin yanındaki **Reload**'a kendin bas.
 
-Windows 10/11 ve WebView2 gerekir (Windows 11'de hazır gelir). Ayarlar `%APPDATA%\PoE2Filtre` altında durur, iki sürüm de aynı klasörü kullanır.
+Windows 10/11 ve Microsoft'un WebView2 Runtime'ı gerekir. Windows 11'de hazır gelir; eksikse uygulama açılırken [Microsoft'tan](https://go.microsoft.com/fwlink/p/?LinkId=2124703) indirmeyi önerir. Ayarlar `%APPDATA%\PoE2Filtre` altında durur, iki sürüm de aynı klasörü kullanır.
 
 ### Kaldırma
 

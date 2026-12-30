@@ -8,6 +8,16 @@ var en = map[string]string{
 	// Application
 	"app.description": "PoE2 loot filter kept up to date with live market prices",
 
+	// Said in plain Windows boxes when the app starts without WebView2;
+	// "missing" is the Store version's "install"
+	"webview.install":        "MrW Overlay needs the Microsoft Edge WebView2 Runtime to show its windows, and it was not found on this PC.\n\nDownload it from Microsoft and install it now? This can take a few minutes.",
+	"webview.installing":     "Installing the WebView2 Runtime",
+	"webview.installingHint": "It is downloaded from Microsoft, which can take a few minutes. MrW Overlay opens when it is done.",
+	"webview.missing":        "MrW Overlay needs the Microsoft Edge WebView2 Runtime to show its windows, and it was not found on this PC.\n\nDownload it from Microsoft now? Install it, then start MrW Overlay again.",
+	"webview.downloadFailed": "The WebView2 Runtime could not be downloaded. Check your internet connection, then start MrW Overlay again.",
+	"webview.failed":         "The WebView2 Runtime could not be installed.",
+	"webview.repair":         "If Windows says it is already installed, repair it: Settings → Apps → Installed apps → Microsoft Edge WebView2 Runtime → Modify → Repair. Then start MrW Overlay again.",
+
 	// Tray menu and tooltip
 	"tray.open":        "Open panel",
 	"tray.settings":    "Settings",

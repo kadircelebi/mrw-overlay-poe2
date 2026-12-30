@@ -3,6 +3,14 @@ package i18n
 var tr = map[string]string{
 	"app.description": "Canlı piyasa fiyatlarıyla güncellenen PoE2 loot filtresi",
 
+	"webview.install":        "MrW Overlay'in pencerelerini gösterebilmesi için Microsoft Edge WebView2 Runtime gerekiyor; bu bilgisayarda bulunamadı.\n\nMicrosoft'tan indirilip şimdi kurulsun mu? Birkaç dakika sürebilir.",
+	"webview.installing":     "WebView2 Runtime kuruluyor",
+	"webview.installingHint": "Microsoft'tan indiriliyor, birkaç dakika sürebilir. Bitince MrW Overlay açılır.",
+	"webview.missing":        "MrW Overlay'in pencerelerini gösterebilmesi için Microsoft Edge WebView2 Runtime gerekiyor; bu bilgisayarda bulunamadı.\n\nMicrosoft'tan şimdi indirilsin mi? Kurduktan sonra MrW Overlay'i yeniden başlat.",
+	"webview.downloadFailed": "WebView2 Runtime indirilemedi. İnternet bağlantını kontrol et, sonra MrW Overlay'i yeniden başlat.",
+	"webview.failed":         "WebView2 Runtime kurulamadı.",
+	"webview.repair":         "Windows zaten yüklü diyorsa onar: Ayarlar → Uygulamalar → Yüklü uygulamalar → Microsoft Edge WebView2 Runtime → Değiştir → Onar. Sonra MrW Overlay'i yeniden başlat.",
+
 	"tray.open":        "Paneli aç",
 	"tray.settings":    "Ayarlar",
 	"tray.tracker":     "Takip",

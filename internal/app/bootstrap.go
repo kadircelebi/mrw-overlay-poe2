@@ -193,6 +193,13 @@ func Run(opt Options) {
 			},
 		},
 	})
+	showPanel := opt.Show
+	if webView := newWebView(app); webView.missing() {
+		if !webView.get() {
+			return
+		}
+		showPanel = true // the player waited for the app to open
+	}
 
 	// Every window below is made when it is first wanted, and may be taken
 	// out of memory again when it has been closed for a while (pages).
@@ -476,7 +483,7 @@ func Run(opt Options) {
 	svc.notesWindow = notesWindow
 	svc.grips = grips
 	svc.pages.keepInGame(overlayWindow, marketWindow, craftWindow, expeditionWindow)
-	if opt.Show {
+	if showPanel {
 		svc.pages.with(panel, func() { panel.Show() })
 	}
 	if opt.ShowCraft {
