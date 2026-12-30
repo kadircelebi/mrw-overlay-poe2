@@ -27,8 +27,8 @@ import (
 // The Path of Building version built into the app. To move to a new one:
 // change both, make the archive, run the pob package's tests.
 const (
-	tag    = "v0.27.0"
-	commit = "fe64d19f40608af7595d4a737441c7651aa33e2f"
+	tag    = "v0.28.0"
+	commit = "e149e23ace8f0af29a50b385d0703c28b3b74701"
 )
 
 var runtimeFiles = map[string]bool{
