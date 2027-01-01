@@ -1,5 +1,6 @@
 import { mount } from 'svelte'
 import '@fontsource/cinzel/500.css'
+import '@fontsource/cinzel/600.css'
 import '@fontsource/cinzel/700.css'
 import './app.css'
 import '../public/ui-theme.css'
@@ -17,6 +18,7 @@ import CampaignBoxApp from './CampaignBoxApp.svelte'
 import SpeedrunBoxApp from './SpeedrunBoxApp.svelte'
 import BuildApp from './BuildApp.svelte'
 import NotesApp from './NotesApp.svelte'
+import FilterSimApp from './FilterSimApp.svelte'
 import { installWheelNumbers } from './lib/wheelNumbers'
 import { followUIZoom } from './lib/uiZoom'
 import { followUITheme } from './lib/uiTheme'
@@ -39,6 +41,7 @@ else if (view === 'campaignbox') mount(CampaignBoxApp, { target })
 else if (view === 'speedrunbox') mount(SpeedrunBoxApp, { target })
 else if (view === 'build') mount(BuildApp, { target })
 else if (view === 'notes') mount(NotesApp, { target })
+else if (view === 'filtersim') mount(FilterSimApp, { target })
 else mount(App, { target, props: { win: view === 'settings' ? 'settings' : 'panel' } })
 installWheelNumbers()
 if (view === 'overlay' || view === 'craft' || view === 'market' || view === 'build' || view === 'notes') followUIZoom(view)

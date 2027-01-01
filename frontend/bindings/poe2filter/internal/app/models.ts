@@ -18,6 +18,9 @@ import * as filter$0 from "../filter/models.js";
 import * as filtereval$0 from "../filtereval/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as filtersim$0 from "../filtersim/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as lootlog$0 from "../lootlog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -799,6 +802,72 @@ export interface SharedFarm {
     "document": publicfarm$0.Document;
     "texts": { [_ in string]?: string } | null;
     "filter": publicprofile$0.Listing | null;
+}
+
+/**
+ * SimRequest asks about drops in an area of level Area under a profile's
+ * settings (empty: the active one).
+ */
+export interface SimRequest {
+    "profile": string;
+
+    /**
+     * Threshold replaces the profile's value threshold, in Exalted Orbs: 0
+     * switches it off, and a negative number keeps the profile's own.
+     */
+    "threshold": number;
+    "area": number;
+
+    /**
+     * Which catalogue entries to answer for: all, those of a category (and a
+     * class in it), and those named.
+     */
+    "all": boolean;
+    "cat": string;
+    "class": string;
+    "names": string[] | null;
+
+    /**
+     * Drops are exact drops to answer for.
+     */
+    "drops": filtersim$0.Drop[] | null;
+}
+
+/**
+ * SimResult is the answer, with the settings it was given for.
+ */
+export interface SimResult {
+    "items": filtersim$0.Entry[] | null;
+    "drops": filtersim$0.Fate[] | null;
+    "profile": string;
+    "active": string;
+    "profiles": string[] | null;
+    "strictness": string;
+    "thresholdEx": number;
+
+    /**
+     * no value threshold
+     */
+    "off": boolean;
+    "divineEx": number;
+    "pricesAt": string;
+}
+
+/**
+ * SimWritten compares the filter the game reads with the one the current
+ * settings make.
+ */
+export interface SimWritten {
+    /**
+     * Exists tells whether there is a filter file at all.
+     */
+    "exists": boolean;
+
+    /**
+     * Differ is how many items it treats differently, Names some of them.
+     */
+    "differ": number;
+    "names": string[] | null;
 }
 
 /**

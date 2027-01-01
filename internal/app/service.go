@@ -243,6 +243,9 @@ type AppService struct {
 	notes       *notes.Store
 	notesWindow *page
 	notesPlaced atomic.Bool
+	// simWindow is the filter simulation, sims the filters made for it.
+	simWindow *page
+	sims      simCache
 }
 
 func newAppService(meta Meta) *AppService {
@@ -388,7 +391,7 @@ func (s *AppService) pump() {
 	for range s.signal {
 		time.Sleep(200 * time.Millisecond) // coalesce bursts
 		st := s.eng.State()
-		tell("state", st, s.panel, s.settingsWindow, s.craftWindow)
+		tell("state", st, s.panel, s.settingsWindow, s.craftWindow, s.simWindow)
 
 		tip := "MrW Overlay for POE 2"
 		switch {

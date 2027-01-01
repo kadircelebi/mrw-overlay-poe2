@@ -178,6 +178,7 @@ var tr = map[string]string{
 	"profile.imported":     "Alınan profil",
 	"err.profileName":      "profile bir ad ver",
 	"err.profileMissing":   "%q adında profil yok",
+	"sim.noPrices":         "henüz fiyat yok: filtreyi bir kez güncelle, sonra burada dene",
 	"err.profileExists":    "%q adında bir profil zaten var",
 	"err.profileLimit":     "en fazla %d profil",
 	"err.profileLast":      "son profil silinemez",

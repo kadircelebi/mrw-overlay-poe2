@@ -181,6 +181,7 @@ var zh = map[string]string{
 	"profile.imported":     "匯入的設定檔",
 	"err.profileName":      "請為設定檔命名",
 	"err.profileMissing":   "沒有名為 %q 的設定檔",
+	"sim.noPrices":         "尚無價格：請先更新一次過濾器，再到這裡試用",
 	"err.profileExists":    "名為 %q 的設定檔已存在",
 	"err.profileLimit":     "最多 %d 個設定檔",
 	"err.profileLast":      "無法刪除最後一個設定檔",

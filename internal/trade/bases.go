@@ -100,6 +100,37 @@ func EquipmentBaseTypes(ctx context.Context, cachePath string) ([]string, error)
 	return out, nil
 }
 
+// UniqueItem is a unique and a base it is found on.
+type UniqueItem struct{ Name, Base string }
+
+// Uniques returns every unique of the trade API's item list with its base, a
+// line for each base of one that has several. The crafted variants of a base
+// (Runeforged, Runemastered) never drop and are left out.
+func Uniques(ctx context.Context, cachePath string) ([]UniqueItem, error) {
+	raw, err := cachedData(ctx, cachePath, "items")
+	if err != nil {
+		return nil, fmt.Errorf("could not fetch the trade item list: %w", err)
+	}
+	var data itemsData
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, err
+	}
+	var out []UniqueItem
+	seen := map[UniqueItem]bool{}
+	for _, group := range data.Result {
+		for _, e := range group.Entries {
+			u := UniqueItem{Name: e.Name, Base: e.Type}
+			if e.Name == "" || e.Flags == nil || !e.Flags.Unique || seen[u] ||
+				strings.HasPrefix(e.Type, "Runeforged ") || strings.HasPrefix(e.Type, "Runemastered ") {
+				continue
+			}
+			seen[u] = true
+			out = append(out, u)
+		}
+	}
+	return out, nil
+}
+
 type staticData struct {
 	Result []struct {
 		Entries []struct {

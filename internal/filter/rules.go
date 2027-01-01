@@ -933,7 +933,7 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		b.rule("Show", unpriced(fmt.Sprintf("Quality >= %d", trade.ExceptionalQualityMin)), "Class", gearClasses, styleUnk)
 		st.UnknownExceptOn = true
 
-		b.section("11. HIDE ALL OTHER NORMAL, MAGIC AND RARE EQUIPMENT")
+		b.section(hideRestSection)
 		b.rule("Hide", []string{"Rarity Normal Magic Rare"}, "Class", EquipmentClasses, nil)
 	}
 

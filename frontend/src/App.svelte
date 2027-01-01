@@ -1119,6 +1119,7 @@
     <div class="card-title">
       <h2>{t('threshold.title')}</h2>
       {#if divineEx && c.min_value_unit !== 'exalted' && !c.threshold_off}<span class="aside num">≈ {money(thresholdEx, 0)}</span>{/if}
+      <button class="try-filter" onclick={() => AppService.ShowFilterSim()}>{t('sim.try')}</button>
     </div>
     <Toggle
       checked={!c.threshold_off}
@@ -3103,6 +3104,23 @@
   .chips button.on {
     border-color: var(--gold-dim);
     color: var(--gold-bright);
+  }
+
+  /* Opens the filter simulation, beside the threshold it is about. */
+  .try-filter {
+    flex: none;
+    align-self: center;
+    margin-left: 10px;
+    padding: 2px 10px;
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    color: var(--gold-bright);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .try-filter:hover {
+    border-color: var(--gold);
   }
 
   /* Strictness slider */

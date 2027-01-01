@@ -428,6 +428,21 @@ func Run(opt Options) {
 		URL:              "/?view=tracker",
 	}, stays, nil)
 
+	// The filter simulation: an ordinary window, opened from the value
+	// threshold, where the player tries items against their filter.
+	simWindow := svc.pages.add(application.WebviewWindowOptions{
+		Name:             "filtersim",
+		Title:            "MrW Overlay · Filter simulation",
+		Width:            filterSimWidth,
+		Height:           filterSimHeight,
+		MinWidth:         760,
+		MinHeight:        560,
+		Frameless:        true,
+		Hidden:           true,
+		BackgroundColour: svc.uiThemeBackground(),
+		URL:              "/?view=filtersim",
+	}, stays, svc.forgetSims)
+
 	// Settings live in a window of their own: an ordinary one that stays open
 	// beside the game, so a colour can be changed and tried with Reload
 	// without the panel vanishing on every click in between.
@@ -481,6 +496,7 @@ func Run(opt Options) {
 	svc.speedrunBoxWindow = speedrunBoxWindow
 	svc.buildWindow = buildWindow
 	svc.notesWindow = notesWindow
+	svc.simWindow = simWindow
 	svc.grips = grips
 	svc.pages.keepInGame(overlayWindow, marketWindow, craftWindow, expeditionWindow)
 	if showPanel {

@@ -1484,6 +1484,13 @@ export function ShowCraftMarketWithQuery(raw: string, $in: trade$0.EvaluateReque
     return $Call.ByID(3970537054, raw, $in);
 }
 
+/**
+ * ShowFilterSim opens the filter simulation.
+ */
+export function ShowFilterSim(): $CancellablePromise<void> {
+    return $Call.ByID(1482196597);
+}
+
 export function ShowMarket(): $CancellablePromise<void> {
     return $Call.ByID(760829100);
 }
@@ -1513,6 +1520,23 @@ export function ShowSettings(section: string): $CancellablePromise<void> {
  */
 export function ShowTracker(): $CancellablePromise<void> {
     return $Call.ByID(1032707248);
+}
+
+/**
+ * SimulateFilter answers what the filter of those settings does with the
+ * items asked about. Nothing is written.
+ */
+export function SimulateFilter(req: $models.SimRequest): $CancellablePromise<$models.SimResult> {
+    return $Call.ByID(3384299145, req);
+}
+
+/**
+ * SimulateWritten tells whether the filter file the game reads gives the
+ * same answers as the current settings. They differ while an update is due,
+ * and when something else has written the file.
+ */
+export function SimulateWritten(area: number): $CancellablePromise<$models.SimWritten> {
+    return $Call.ByID(586106138, area);
 }
 
 /**

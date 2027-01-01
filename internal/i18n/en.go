@@ -196,6 +196,7 @@ var en = map[string]string{
 	"profile.imported":     "Imported profile",
 	"err.profileName":      "give the profile a name",
 	"err.profileMissing":   "no profile named %q",
+	"sim.noPrices":         "no prices yet: update the filter once, then try it here",
 	"err.profileExists":    "a profile named %q already exists",
 	"err.profileLimit":     "at most %d profiles",
 	"err.profileLast":      "the last profile cannot be deleted",

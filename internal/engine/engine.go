@@ -590,7 +590,6 @@ func (e *Engine) run(ctx context.Context) (err error) {
 		}
 		e.logf("%s", i18n.T("log.baseAdapted", len(adapted.Changed), strings.Join(list, ", "), adapted.Dropped))
 	}
-	validBases := neversink.BaseTypes(baseContent)
 
 	e.setStep(0.3, i18n.T("step.prices"))
 	e.scanMu.Lock()
@@ -657,64 +656,19 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	if snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(cfg.LeagueName)) {
 		e.logf("%s", i18n.T("log.otherLeaguePrices", cfg.LeagueName, snap.League))
 	}
-	// The base filter is one source of valid base names, the trade item list is
-	// the other and it is complete: a base NeverSink never mentions used to be
-	// unknown to us, which meant it could not be priced and could not be named
-	// in a rule, so it fell through to the catch-all and was always shown.
-	tradeBases, berr := trade.EquipmentBaseTypes(ctx, filepath.Join(e.dataDir, "trade_items.json"))
-	if berr != nil {
-		e.logf("%s", i18n.T("log.basesFailed", berr))
-	}
-	for _, b := range tradeBases {
-		if _, ok := validBases[strings.ToLower(b)]; !ok {
-			validBases[strings.ToLower(b)] = b
-		}
-	}
-	// The exchange's list is the third: what it trades and the base filter
-	// matches by class only (a pinnacle key) or does not know yet (an omen of
-	// the newest patch) had a price here and no rule to carry it.
-	exchangeNames, xerr := trade.ExchangeNames(ctx, filepath.Join(e.dataDir, "trade_static.json"))
-	if xerr != nil {
-		e.logf("%s", i18n.T("log.exchangeFailed", xerr))
-	}
-	for _, n := range exchangeNames {
-		if _, ok := validBases[strings.ToLower(n)]; !ok {
-			validBases[strings.ToLower(n)] = n
-		}
-	}
-	names.DropGone(validBases) // the trade lists can lag behind the game
-
-	var ex trade.Exceptions
-	ex.Valuable, ex.Chance = neversink.ExceptionalBaseLists(baseContent)
-	var lowLevel []string
-	if len(tradeBases) > 0 {
-		lowLevel = trade.LowLevelBases(tradeBases, ex)
-		// A price for a base no longer scanned (from a scan server not yet
-		// updated, or an older local scan) would go stale unseen.
-		keep := map[string]bool{}
-		for _, c := range trade.BuildCandidates(tradeBases, ex) {
-			keep[c.Base] = true
-		}
-		kept := make([]prices.ExceptionalPrice, 0, len(snap.Exceptional))
-		for _, p := range snap.Exceptional {
-			if keep[p.Base] {
-				kept = append(kept, p)
-			}
-		}
-		cp := *snap
-		cp.Exceptional = kept
-		snap = &cp
-	}
+	src := ruleSources{base: baseContent, names: names}
+	src.gather(ctx, e.dataDir, snap, func(key string, err error) { e.logf("%s", i18n.T(key, err)) })
+	snap = src.snap
 
 	e.snapMu.Lock()
-	e.snap, e.validBases = snap, validBases
+	e.snap, e.validBases = snap, src.valid
 	e.snapMu.Unlock()
 
 	if scanner != nil {
 		scanner.SetMarket(snap)
 		scanner.SetHotThreshold(cfg.ThresholdEx(snap.Rates) / 2)
-		if len(tradeBases) > 0 {
-			scanner.SetCandidates(trade.BuildCandidates(tradeBases, ex))
+		if len(src.tradeBases) > 0 {
+			scanner.SetCandidates(trade.BuildCandidates(src.tradeBases, src.ex))
 		}
 	}
 
@@ -728,17 +682,8 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	}
 
 	e.setStep(0.7, i18n.T("step.rules"))
-	ns := e.ns.set(basePath, baseContent)
-	cfg.Stacked = filter.StackedBases(neversink.StackedBases(baseContent))
-	cfg.Exotics = neversink.ExoticBlocks(baseContent)
-	cfg.LowLevelExceptional = lowLevel
-	block, st := filter.GenerateDynamicFilterBlock(cfg, snap, validBases, ns)
-	// A value the game does not know makes it refuse the whole filter; one a
-	// patch removed is taken out here instead (see filter.SelfCheck).
-	// Known classes: the base filter's own and the game's (the base filter
-	// names only the classes its rules need).
-	block, check := filter.SelfCheck(block, names.AddClasses(neversink.Classes(baseContent)), validBases,
-		neversink.LooseBaseTypes(baseContent))
+	src.ns = e.ns.set(basePath, baseContent)
+	base, block, st, check := src.compose(cfg)
 	if len(check.Unknown) > 0 {
 		names := check.Unknown
 		if len(names) > 8 {
@@ -750,7 +695,7 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	}
 
 	e.setStep(0.85, i18n.T("step.writing"))
-	if err := filter.WriteFilterFrom(filter.RestyleBase(baseContent, cfg, ns), block, dest); err != nil {
+	if err := filter.WriteFilterFrom(base, block, dest); err != nil {
 		return err
 	}
 

@@ -192,6 +192,7 @@ var ru = map[string]string{
 	"profile.imported":     "Импортированный профиль",
 	"err.profileName":      "дайте профилю имя",
 	"err.profileMissing":   "профиль %q не найден",
+	"sim.noPrices":         "цен ещё нет: обновите фильтр один раз, затем проверьте здесь",
 	"err.profileExists":    "профиль %q уже существует",
 	"err.profileLimit":     "профилей может быть не больше %d",
 	"err.profileLast":      "последний профиль нельзя удалить",
