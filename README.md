@@ -45,6 +45,13 @@ Built on top of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-F
 
 <p align="center"><img src="docs/filter-ground.jpg" alt="Filtered drops on the ground" width="800"></p>
 
+### Try your filter
+Not sure whether your filter shows an item? Press **Try your filter** on the value threshold card and type its name. The item drops on the ground with the colours and beam your filter gives it, and the window tells you whether you would see it, why, and which setting decides it. When the answer depends on the rarity, quality, sockets or item level, it lists exactly which ones are shown.
+
+Move the value threshold, pick another profile or say where you are in the game to see what would change. None of this touches your filter, and the window also tells you whether the filter in your game still matches your settings.
+
+<p align="center"><img src="docs/filter-simulation.jpg" alt="The filter simulation: a Vile Robe is shown only with enough quality or sockets, with example loot on the ground and the value threshold below" width="800"></p>
+
 ### Your own groups, colours and sounds
 Make up to 12 groups: lists of items to always show or hide, or value tiers with their own threshold in ex, chaos or div. Each group gets its own colour, beam, minimap icon and sound. You can pick from the app's ready-made styles, NeverSink's 68, or your own. All 26 in-game alert sounds can be previewed before you pick one.
 
@@ -244,7 +251,7 @@ For live search, hideout travel, the sales tracker and bigger searches, the app 
 
 **Can this get me banned?** The app reads no game memory and never clicks. It writes a text file, copies an item with the game's own copy command when you press the hotkey, types chat lines the way you would (your game commands, a Direct Whisper you click, and `/reloaditemfilter` after a filter update), reads the screen where you turned that on, and talks to the public trade API within its limits.
 
-**Too much / too little is hidden.** Change the value threshold first, then NeverSink's strictness. The strictness sets the base and the threshold sets your rules.
+**Too much / too little is hidden.** Change the value threshold first, then NeverSink's strictness. The strictness sets the base and the threshold sets your rules. **Try your filter** on the threshold card shows which setting decides an item.
 
 **I always want to see one item.** Add it to "Always show", or make your own group. For only its unique version, write `Base name|unique`.
 

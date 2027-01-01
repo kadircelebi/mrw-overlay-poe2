@@ -45,6 +45,13 @@ Tek tek özellikleri gösteren kısa videolar <a href="https://www.youtube.com/@
 
 <p align="center"><img src="docs/filter-ground.jpg" alt="Yerde filtrelenmiş drop'lar" width="800"></p>
 
+### Filtreni dene
+Filtren bir eşyayı gösteriyor mu, emin değil misin? Değer eşiği kartındaki **Filtreni dene** düğmesine bas ve eşyanın adını yaz. Eşya, filtrenin verdiği renk ve ışık hüzmesiyle yere düşer; pencere onu görüp görmeyeceğini, nedenini ve buna hangi ayarın karar verdiğini söyler. Cevap nadirliğe, kaliteye, sokete ya da item level'a bağlıysa hangilerinin gösterildiğini tek tek yazar.
+
+Neyin değişeceğini görmek için değer eşiğini oynat, başka bir profil seç ya da oyunun neresinde olduğunu belirt. Bunların hiçbiri filtreni değiştirmez; pencere, oyundaki filtrenin ayarlarınla hâlâ aynı olup olmadığını da söyler.
+
+<p align="center"><img src="docs/filter-simulation.jpg" alt="Filtre simülasyonu: Vile Robe yalnız yeterli kalite ya da soketle gösteriliyor; yerde örnek loot, altta değer eşiği" width="800"></p>
+
 ### Kendi grupların, renklerin, seslerin
 12 gruba kadar kendi kurallarını yaparsın: her zaman göster ya da gizle listeleri, ya da ex, chaos veya div cinsinden kendi eşiği olan değer katmanları. Her grubun kendi rengi, ışık hüzmesi, minimap ikonu ve sesi olur. Uygulamanın hazır stillerinden, NeverSink'in 68 stilinden seçebilir ya da kendin yapabilirsin. Oyunun 26 uyarı sesinin hepsini seçmeden önce dinleyebilirsin.
 
@@ -244,7 +251,7 @@ Canlı arama, hideout'a gitme, satış takibi ve daha büyük aramalar için uyg
 
 **Ban yer miyim?** Uygulama oyun belleğini okumaz ve tıklamaz. Bir metin dosyası yazar, kısayola bastığında eşyayı oyunun kendi kopyalama komutuyla kopyalar, sohbete senin yazacağın gibi satırlar yazar (oyun komutların, bastığın bir Direct Whisper ve filtre güncellenince `/reloaditemfilter`), açtığın yerlerde ekranı okur ve herkese açık trade API'sini sınırları içinde kullanır.
 
-**Çok fazla / çok az şey gizleniyor.** Önce değer eşiğini, sonra NeverSink sıkılığını ayarla. Sıkılık temeli belirler, eşik ise senin kurallarını.
+**Çok fazla / çok az şey gizleniyor.** Önce değer eşiğini, sonra NeverSink sıkılığını ayarla. Sıkılık temeli belirler, eşik ise senin kurallarını. Eşik kartındaki **Filtreni dene**, bir eşyaya hangi ayarın karar verdiğini gösterir.
 
 **Bir eşyayı hep görmek istiyorum.** "Her zaman göster"e ekle ya da kendi grubunu yap. Yalnız unique halini istiyorsan `Taban adı|unique` yaz.
 
