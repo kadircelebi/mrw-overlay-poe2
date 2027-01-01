@@ -48,9 +48,13 @@ Tek tek özellikleri gösteren kısa videolar <a href="https://www.youtube.com/@
 ### Filtreni dene
 Filtren bir eşyayı gösteriyor mu, emin değil misin? Değer eşiği kartındaki **Filtreni dene** düğmesine bas ve eşyanın adını yaz. Eşya, filtrenin verdiği renk ve ışık hüzmesiyle yere düşer; pencere onu görüp görmeyeceğini, nedenini ve buna hangi ayarın karar verdiğini söyler. Cevap nadirliğe, kaliteye, sokete ya da item level'a bağlıysa hangilerinin gösterildiğini tek tek yazar.
 
-Neyin değişeceğini görmek için değer eşiğini oynat, başka bir profil seç ya da oyunun neresinde olduğunu belirt. Bunların hiçbiri filtreni değiştirmez; pencere, oyundaki filtrenin ayarlarınla hâlâ aynı olup olmadığını da söyler.
+<p align="center"><img src="docs/filter-simulation-button.png" alt="Ana panelde, değer eşiği kartındaki Filtreni dene düğmesi" width="440"></p>
 
-<p align="center"><img src="docs/filter-simulation.jpg" alt="Filtre simülasyonu: Vile Robe yalnız yeterli kalite ya da soketle gösteriliyor; yerde örnek loot, altta değer eşiği" width="800"></p>
+<p align="center"><img src="docs/filter-simulation.jpg" alt="Filtre simülasyonu: Sapphire Normal ya da Magic iken gizli, tier 5 Rare iken görünüyor; yerde örnek loot, altta değer eşiği" width="800"></p>
+
+Neyin değişeceğini görmek için değer eşiğini oynat, başka bir profil seç ya da oyunun neresinde olduğunu belirt. Bunların hiçbiri filtreni değiştirmez; pencere, oyundaki filtrenin ayarlarınla hâlâ aynı olup olmadığını da söyler. Aşağıda eşik 40 ex'ten 3 div'e çıkıyor: örnek loot'tan dört eşya kayboluyor, Chaos Orb ise bir Göster grubunda olduğu için kalıyor.
+
+<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="Aynı pencerede eşik 3 div: 30 eşyanın 18'i yerine 14'ü görünüyor, altta kendi eşiğine (40 ex) dönme bağlantısı" width="800"></p>
 
 ### Kendi grupların, renklerin, seslerin
 12 gruba kadar kendi kurallarını yaparsın: her zaman göster ya da gizle listeleri, ya da ex, chaos veya div cinsinden kendi eşiği olan değer katmanları. Her grubun kendi rengi, ışık hüzmesi, minimap ikonu ve sesi olur. Uygulamanın hazır stillerinden, NeverSink'in 68 stilinden seçebilir ya da kendin yapabilirsin. Oyunun 26 uyarı sesinin hepsini seçmeden önce dinleyebilirsin.

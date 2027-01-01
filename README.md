@@ -48,9 +48,13 @@ Built on top of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-F
 ### Try your filter
 Not sure whether your filter shows an item? Press **Try your filter** on the value threshold card and type its name. The item drops on the ground with the colours and beam your filter gives it, and the window tells you whether you would see it, why, and which setting decides it. When the answer depends on the rarity, quality, sockets or item level, it lists exactly which ones are shown.
 
-Move the value threshold, pick another profile or say where you are in the game to see what would change. None of this touches your filter, and the window also tells you whether the filter in your game still matches your settings.
+<p align="center"><img src="docs/filter-simulation-button.png" alt="The Try your filter button on the value threshold card in the main panel" width="440"></p>
 
-<p align="center"><img src="docs/filter-simulation.jpg" alt="The filter simulation: a Vile Robe is shown only with enough quality or sockets, with example loot on the ground and the value threshold below" width="800"></p>
+<p align="center"><img src="docs/filter-simulation.jpg" alt="The filter simulation: a Sapphire is hidden when Normal or Magic and shown as a tier 5 Rare, with example loot on the ground and the value threshold below" width="800"></p>
+
+Move the value threshold, pick another profile or say where you are in the game to see what would change. None of this touches your filter, and the window also tells you whether the filter in your game still matches your settings. Below, the threshold goes from 40 ex to 3 div: four of the example drops disappear, while the Chaos Orb stays because it is in a Show group.
+
+<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="The same window with the threshold moved to 3 div: 14 of 30 items shown instead of 18, and a link back to your own 40 ex" width="800"></p>
 
 ### Your own groups, colours and sounds
 Make up to 12 groups: lists of items to always show or hide, or value tiers with their own threshold in ex, chaos or div. Each group gets its own colour, beam, minimap icon and sound. You can pick from the app's ready-made styles, NeverSink's 68, or your own. All 26 in-game alert sounds can be previewed before you pick one.
