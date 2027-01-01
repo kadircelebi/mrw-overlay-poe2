@@ -741,7 +741,7 @@ export const ru: Record<string, string> = {
   'ov.cc.sourceTitle': 'Прайс-лист, который использует фильтр',
   'ov.cc.trendStart': '7 дн. назад',
   'ov.cc.trendToday': 'сегодня',
-  'ov.cc.trendTitle': 'Последние 7 дней по дневным ценам poe.ninja. Наведите на линию, чтобы увидеть цену за день.',
+  'ov.cc.trendTitle': 'Последние 7 дней по тем же сделкам Currency Exchange, что и цена ниже. Наведите на линию, чтобы увидеть цену за день.',
   'ov.cc.justNow': 'только что',
   'ov.ex.unpriced': 'В прайс-листе пока нет цены для этого предмета.',
   'ov.cc.ago': '{0} назад',

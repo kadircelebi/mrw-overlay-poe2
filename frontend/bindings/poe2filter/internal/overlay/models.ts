@@ -57,7 +57,7 @@ export interface CurrencyQuote {
     "generatedAt": string;
 
     /**
-     * Trend is the item's last week; nil when poe.ninja does not follow it.
+     * Trend is the item's last week; nil when the list does not carry it.
      */
     "trend"?: CurrencyTrend | null;
 }
@@ -67,15 +67,14 @@ export interface CurrencyQuote {
  */
 export interface CurrencyTrend {
     /**
-     * In is what Price is in: "div", or "ex" for an item worth less than a
-     * tenth of a Divine Orb.
+     * In is what Price is in: "div", or "ex" for an item worth less than one
+     * Divine Orb.
      */
     "in": string;
 
     /**
-     * Price is the price at the start of the week, then on each of its days,
-     * today last; nil is a day without trades. The prices are poe.ninja's
-     * daily ones, so today's is not exactly ValueEx.
+     * Price is the price seven days ago, then on each day since, and now: the
+     * quote's own value. nil is a day without enough trades.
      */
     "price": (number | null)[] | null;
 }

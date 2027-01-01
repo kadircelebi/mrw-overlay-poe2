@@ -745,7 +745,7 @@ export const en: Record<string, string> = {
   'ov.cc.sourceTitle': 'The price list the filter uses',
   'ov.cc.trendStart': '7 days ago',
   'ov.cc.trendToday': 'today',
-  'ov.cc.trendTitle': "The last 7 days, by poe.ninja's daily prices. Point at the line for a day's price.",
+  'ov.cc.trendTitle': "The last 7 days, from the same Currency Exchange trades as the price below. Point at the line for a day's price.",
   'ov.cc.justNow': 'just now',
   'ov.ex.unpriced': 'The price list has no figure for this item yet.',
   'ov.cc.ago': '{0} ago',

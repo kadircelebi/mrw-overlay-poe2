@@ -26,9 +26,9 @@ type Snapshot struct {
 	UniqueBases   map[string]UniqueBase   `json:"unique_bases"`
 	Exceptional   []ExceptionalPrice      `json:"exceptional"`
 	Sources       map[string]SourceStatus `json:"sources"`
-	// Trends holds the last week of the items poe.ninja follows, by item
-	// name in lower case: the price in Divine Orbs at the start of the week,
-	// then on each of its seven days, today last. nil is a day without trades.
+	// Trends holds the last week of the items on the Currency Exchange, by
+	// item name in lower case: the price in Divine Orbs seven days ago, then
+	// on each day since, now last. nil is a day without enough trades.
 	Trends map[string][]*float64 `json:"trends,omitempty"`
 }
 

@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -18,35 +19,41 @@ type CurrencyQuote struct {
 	ChaosEx     float64   `json:"chaosEx"`
 	League      string    `json:"league"`
 	GeneratedAt time.Time `json:"generatedAt"`
-	// Trend is the item's last week; nil when poe.ninja does not follow it.
+	// Trend is the item's last week; nil when the list does not carry it.
 	Trend *CurrencyTrend `json:"trend,omitempty"`
 }
 
 // CurrencyTrend is the price of one item over the last seven days.
 type CurrencyTrend struct {
-	// In is what Price is in: "div", or "ex" for an item worth less than a
-	// tenth of a Divine Orb.
+	// In is what Price is in: "div", or "ex" for an item worth less than one
+	// Divine Orb.
 	In string `json:"in"`
-	// Price is the price at the start of the week, then on each of its days,
-	// today last; nil is a day without trades. The prices are poe.ninja's
-	// daily ones, so today's is not exactly ValueEx.
+	// Price is the price seven days ago, then on each day since, and now: the
+	// quote's own value. nil is a day without enough trades.
 	Price []*float64 `json:"price"`
 }
 
 // trendLeastDivine is the price from which a week is told in Divine Orbs.
-const trendLeastDivine = 0.1
+const trendLeastDivine = 1
 
 // currencyTrend returns the week of the item worth valueEx. The snapshot has
 // it in Divine Orbs; a cheap item's is turned into Exalted Orbs at each day's
-// rate, and so is the Divine Orb's own.
+// rate, and so is the Divine Orb's own. It ends at the quoted value itself,
+// which the snapshot's last point repeats in fewer digits.
 func currencyTrend(snap *prices.Snapshot, name string, valueEx, divineEx float64) *CurrencyTrend {
 	name = strings.ToLower(name)
 	week := snap.Trends[name]
-	if name == "exalted orb" || name != "divine orb" && divineEx > 0 && valueEx/divineEx >= trendLeastDivine {
+	if divineEx <= 0 {
+		return nil
+	}
+	if name == "exalted orb" || name != "divine orb" && valueEx/divineEx >= trendLeastDivine {
 		if len(week) == 0 {
 			return nil
 		}
-		return &CurrencyTrend{In: "div", Price: week}
+		out := &CurrencyTrend{In: "div", Price: slices.Clone(week)}
+		now := valueEx / divineEx
+		out.Price[len(week)-1] = &now
+		return out
 	}
 	exalted := snap.Trends["exalted orb"]
 	if len(exalted) == 0 || name != "divine orb" && len(week) != len(exalted) {
@@ -72,6 +79,7 @@ func currencyTrend(snap *prices.Snapshot, name string, valueEx, divineEx float64
 	if days < 2 {
 		return nil
 	}
+	out.Price[len(out.Price)-1] = &valueEx
 	return out
 }
 

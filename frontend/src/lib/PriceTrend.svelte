@@ -23,7 +23,7 @@
 
   function date(p: TrendPoint): string {
     const day = trendDate(generatedAt, (trend.price?.length ?? 0) - 1 - p.day)
-    return day?.toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) ?? ''
+    return day?.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) ?? ''
   }
 
   // The ends are named, not dated, unless the item was not traded on them.

@@ -40,22 +40,27 @@ func TestQuoteCurrencyTrend(t *testing.T) {
 	snap := &prices.Snapshot{
 		Rates: prices.Rates{DivineEx: 400, ChaosEx: 27},
 		Currency: []prices.CurrencyPrice{{Name: "Omen of Light", ValueEx: 800}, {Name: "Orb of Alchemy", ValueEx: 2},
+			{Name: "Orb of Annulment", ValueEx: 176.04},
 			{Name: "Vision Rune", ValueEx: 2}},
 		// The Exalted Orb halves against the Divine Orb; -1 is no trades.
 		Trends: map[string][]*float64{
 			"omen of light":  week(1, -1, 2),
 			"orb of alchemy": week(0.005, -1, 0.005),
-			"exalted orb":    week(0.005, 0.005, 0.0025),
+			// 0.44 of a Divine Orb: still told in Exalted Orbs, and ending at
+			// the quote rather than at the rounded point.
+			"orb of annulment": week(0.5, 0.5, 0.44),
+			"exalted orb":      week(0.005, 0.005, 0.0025),
 		},
 	}
 	for name, want := range map[string]struct {
 		in    string
 		price []float64
 	}{
-		"Omen of Light":  {"div", []float64{1, -1, 2}},
-		"orb of alchemy": {"ex", []float64{1, -1, 2}},
-		"Exalted Orb":    {"div", []float64{0.005, 0.005, 0.0025}},
-		"Divine Orb":     {"ex", []float64{200, 200, 400}},
+		"Omen of Light":    {"div", []float64{1, -1, 2}},
+		"orb of alchemy":   {"ex", []float64{1, -1, 2}},
+		"Orb of Annulment": {"ex", []float64{100, 100, 176.04}},
+		"Exalted Orb":      {"div", []float64{0.005, 0.005, 0.0025}},
+		"Divine Orb":       {"ex", []float64{200, 200, 400}},
 	} {
 		q := QuoteCurrency(snap, name)
 		if q.Trend == nil || q.Trend.In != want.in || len(q.Trend.Price) != len(want.price) {

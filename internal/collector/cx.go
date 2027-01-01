@@ -43,6 +43,9 @@ type CXSource struct {
 	// The app reads cxWindowHours: the weak items' day fallback is the
 	// price server's.
 	Hours int
+	// Week also follows the items over the last seven days (CXResult.Trends).
+	// The price server sets it: a week of hours is some 40 MB.
+	Week bool
 }
 
 // NewCXSource keeps its files under dir.
@@ -60,6 +63,8 @@ type CXResult struct {
 	// price is kept for them when there is one.
 	Weak  map[string]bool
 	Hours int
+	// Trends is the week of the items, when asked for (see week).
+	Trends map[string][]*float64
 }
 
 // NewAppCXSource is the app's own reading of the exchange, for when no
@@ -85,19 +90,10 @@ func (s *CXSource) Prices(ctx context.Context, league string) (CXResult, error) 
 	var hours [][]cxTrade
 	got := 0
 	for back := 1; back <= want+1 && got < want; back++ {
-		at := now.Add(-time.Duration(back) * time.Hour).Unix()
-		markets, err := s.hour(ctx, at)
+		trades, err := s.trades(ctx, league, now.Add(-time.Duration(back)*time.Hour))
 		if err != nil {
 			// The newest hour may not be out yet; an older gap is skipped.
 			continue
-		}
-		var trades []cxTrade
-		for _, m := range markets {
-			if m.League != league || len(m.Pair) != 2 {
-				continue
-			}
-			a, b := m.Pair[0], m.Pair[1]
-			trades = append(trades, cxTrade{A: a, B: b, QA: m.Volume[a], QB: m.Volume[b]})
 		}
 		hours = append(hours, trades)
 		got++
@@ -124,6 +120,9 @@ func (s *CXSource) Prices(ctx context.Context, league string) (CXResult, error) 
 		if weak[id] {
 			res.Weak[item.Name] = true
 		}
+	}
+	if s.Week {
+		res.Trends = s.week(ctx, league, now, names, items, weak, res.Rates)
 	}
 	return res, nil
 }
@@ -219,14 +218,19 @@ func (s *CXSource) get(ctx context.Context, url string) ([]byte, error) {
 	return body, nil
 }
 
-// prune drops fetched hours older than cxKeep.
+// prune drops fetched hours older than cxKeep, or than the week when that is
+// followed.
 func (s *CXSource) prune() {
 	dir := filepath.Join(s.Dir, "hours")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return
 	}
-	cutoff := s.Now().Add(-cxKeep).Unix()
+	keep := cxKeep
+	if s.Week {
+		keep = (cxWeekHours + 2) * time.Hour
+	}
+	cutoff := s.Now().Add(-keep).Unix()
 	for _, e := range entries {
 		at, err := strconv.ParseInt(strings.TrimSuffix(e.Name(), ".json.gz"), 10, 64)
 		if err == nil && at < cutoff {

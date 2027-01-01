@@ -708,7 +708,7 @@ export const zh: Record<string, string> = {
   'ov.cc.sourceTitle': '過濾器使用的價格清單',
   'ov.cc.trendStart': '7 天前',
   'ov.cc.trendToday': '今天',
-  'ov.cc.trendTitle': '最近 7 天，依 poe.ninja 的每日價格。將游標移到線上可查看當天價格。',
+  'ov.cc.trendTitle': '最近 7 天，與下方價格取自相同的 Currency Exchange 交易。將游標移到線上可查看當天價格。',
   'ov.cc.justNow': '剛剛',
   'ov.ex.unpriced': '價格清單中尚無此物品的價格。',
   'ov.cc.ago': '{0}前',

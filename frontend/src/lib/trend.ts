@@ -1,6 +1,6 @@
-// The last week of an item's price, drawn beside its worth: the price at the
-// start of the week, then on each of its days, today last; null for a day
-// nobody traded it.
+// The last week of an item's price, drawn beside its worth: the price seven
+// days ago, then on each day since, now last; null for a day with too few
+// trades.
 export type Week = (number | null)[] | null | undefined
 
 export interface TrendPoint {
@@ -48,8 +48,8 @@ export function changeText(change: number): string {
 
 const DAY = 86400000
 
-// The date of a day of the week that ends on the day the list was made (the
-// days are UTC ones, as poe.ninja counts them).
+// The moment a point of the week stands for: whole days back from when the
+// list was made.
 export function trendDate(generatedAt: string, daysBack: number): Date | null {
   const made = Date.parse(generatedAt)
   return Number.isFinite(made) ? new Date(made - daysBack * DAY) : null

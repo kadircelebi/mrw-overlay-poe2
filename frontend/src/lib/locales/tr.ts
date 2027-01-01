@@ -721,7 +721,7 @@ export const tr: Record<string, string> = {
   'ov.cc.sourceTitle': 'Filtrenin kullandığı fiyat listesi',
   'ov.cc.trendStart': '7 gün önce',
   'ov.cc.trendToday': 'bugün',
-  'ov.cc.trendTitle': "Son 7 gün, poe.ninja'nın günlük fiyatlarıyla. O günün fiyatı için çizginin üzerine gel.",
+  'ov.cc.trendTitle': 'Son 7 gün, aşağıdaki fiyatla aynı Currency Exchange takaslarından. O günün fiyatı için çizginin üzerine gel.',
   'ov.cc.justNow': 'az önce',
   'ov.ex.unpriced': 'Fiyat listesinde bu eşyanın fiyatı henüz yok.',
   'ov.cc.ago': '{0} önce',
