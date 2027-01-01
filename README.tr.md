@@ -50,7 +50,7 @@ Filtren bir eşyayı gösteriyor mu, emin değil misin? Değer eşiği kartında
 
 <p align="center"><img src="docs/filter-simulation-button.png" alt="Ana panelde, değer eşiği kartındaki Filtreni dene düğmesi" width="440"></p>
 
-<p align="center"><img src="docs/filter-simulation.jpg" alt="Filtre simülasyonu: Sapphire Normal ya da Magic iken gizli, tier 5 Rare iken görünüyor; yerde örnek loot, değer eşiği kapalı" width="800"></p>
+<p align="center"><img src="docs/filter-simulation.jpg" alt="Filtre simülasyonu: pencere Divine Orb'un her zaman vurgulandığını söylüyor; yerde örnek loot, değer eşiği kapalı" width="800"></p>
 
 Neyin değişeceğini görmek için değer eşiğini oynat, başka bir profil seç ya da oyunun neresinde olduğunu belirt. Bunların hiçbiri filtreni değiştirmez; pencere, oyundaki filtrenin ayarlarınla hâlâ aynı olup olmadığını da söyler. Yukarıda eşik kapalı, aşağıda 3 div: örnek loot'ta daha ucuz olan her eşya kayboluyor. Yalnız Divine Orb kalıyor, çünkü filtre onu her zaman vurguluyor.
 

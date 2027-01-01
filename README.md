@@ -50,7 +50,7 @@ Not sure whether your filter shows an item? Press **Try your filter** on the val
 
 <p align="center"><img src="docs/filter-simulation-button.png" alt="The Try your filter button on the value threshold card in the main panel" width="440"></p>
 
-<p align="center"><img src="docs/filter-simulation.jpg" alt="The filter simulation: a Sapphire is hidden when Normal or Magic and shown as a tier 5 Rare, with example loot on the ground and the value threshold switched off" width="800"></p>
+<p align="center"><img src="docs/filter-simulation.jpg" alt="The filter simulation: the window says a Divine Orb is always highlighted, with example loot on the ground and the value threshold switched off" width="800"></p>
 
 Move the value threshold, pick another profile or say where you are in the game to see what would change. None of this touches your filter, and the window also tells you whether the filter in your game still matches your settings. Above, the threshold is off; below, it is at 3 div, and every example drop worth less disappears. Only the Divine Orb stays, as the filter always highlights it.
 
