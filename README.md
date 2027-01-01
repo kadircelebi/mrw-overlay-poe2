@@ -54,7 +54,7 @@ Not sure whether your filter shows an item? Press **Try your filter** on the val
 
 Move the value threshold, pick another profile or say where you are in the game to see what would change. None of this touches your filter, and the window also tells you whether the filter in your game still matches your settings. Above, the threshold is off; below, it is at 3 div, and every example drop worth less disappears. Only the Divine Orb stays, as the filter always highlights it.
 
-<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="The same window with the threshold moved to 3 div: 13 of 30 items shown instead of 25, and a link back to your own setting" width="800"></p>
+<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="The same window with the threshold moved to 3 div: 9 of 27 items shown instead of 21, and a link back to your own setting" width="800"></p>
 
 ### Your own groups, colours and sounds
 Make up to 12 groups: lists of items to always show or hide, or value tiers with their own threshold in ex, chaos or div. Each group gets its own colour, beam, minimap icon and sound. You can pick from the app's ready-made styles, NeverSink's 68, or your own. All 26 in-game alert sounds can be previewed before you pick one.

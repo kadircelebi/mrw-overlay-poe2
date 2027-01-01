@@ -54,7 +54,7 @@ Filtren bir eşyayı gösteriyor mu, emin değil misin? Değer eşiği kartında
 
 Neyin değişeceğini görmek için değer eşiğini oynat, başka bir profil seç ya da oyunun neresinde olduğunu belirt. Bunların hiçbiri filtreni değiştirmez; pencere, oyundaki filtrenin ayarlarınla hâlâ aynı olup olmadığını da söyler. Yukarıda eşik kapalı, aşağıda 3 div: örnek loot'ta daha ucuz olan her eşya kayboluyor. Yalnız Divine Orb kalıyor, çünkü filtre onu her zaman vurguluyor.
 
-<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="Aynı pencerede eşik 3 div: 30 eşyanın 25'i yerine 13'ü görünüyor, altta kendi ayarına dönme bağlantısı" width="800"></p>
+<p align="center"><img src="docs/filter-simulation-threshold.jpg" alt="Aynı pencerede eşik 3 div: 27 eşyanın 21'i yerine 9'u görünüyor, altta kendi ayarına dönme bağlantısı" width="800"></p>
 
 ### Kendi grupların, renklerin, seslerin
 12 gruba kadar kendi kurallarını yaparsın: her zaman göster ya da gizle listeleri, ya da ex, chaos veya div cinsinden kendi eşiği olan değer katmanları. Her grubun kendi rengi, ışık hüzmesi, minimap ikonu ve sesi olur. Uygulamanın hazır stillerinden, NeverSink'in 68 stilinden seçebilir ya da kendin yapabilirsin. Oyunun 26 uyarı sesinin hepsini seçmeden önce dinleyebilirsin.
