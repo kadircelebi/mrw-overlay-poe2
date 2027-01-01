@@ -79,7 +79,7 @@
   .currency-card { border: 1px solid var(--ui-item-line,#4a4030); background: var(--ui-item-bg,rgba(7,8,9,.88)); box-shadow: inset 0 0 32px var(--ui-shadow,#000); }
   .title { padding: 9px 12px 8px; text-align: center; border-bottom: 1px solid var(--ui-line-strong,#4a4030); background: linear-gradient(90deg, transparent, var(--ui-tint,rgba(194,151,70,.10)), transparent); }
   /* The week sits in the upper right corner; the name stays centred. */
-  .title.followed { display: grid; grid-template-columns: 108px minmax(0,1fr) 108px; align-items: center; gap: 8px; }
+  .title.followed { display: grid; grid-template-columns: 120px minmax(0,1fr) 120px; align-items: center; gap: 8px; }
   .title.followed .name { grid-column: 2; }
   .title strong { display: block; font-family: var(--serif); letter-spacing: .04em; color:#c8c8c8; font-size: 14px; }
   .title[data-rarity='rare'] strong{color:#ebe27a}.title[data-rarity='magic'] strong{color:#8f94ff}.title[data-rarity='unique'] strong{color:#d68d45}
